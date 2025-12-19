@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Assignment Tracker</title>
+
+    <style>
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: #fdf5f7;
+        margin: 0;
+        padding: 0;
+        color: #4a3944;
+      }
+
+      .wrapper {
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 20px 25px 40px;
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 2.4rem;
+        margin-bottom: 0.2rem;
+      }
+
+      .subtitle {
+        text-align: center;
+        margin-bottom: 25px;
+        color: #aa7b8d;
+      }
+
+      .flex {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .card {
+        flex: 1;
+        min-width: 260px;
+        padding: 15px 18px;
+        border-radius: 16px;
+        background: #fdecef;
+      }
+
+      .card h2 {
+        margin-top: 0;
+        font-size: 1.1rem;
+      }
+
+      label {
+        display: block;
+        font-size: 0.85rem;
+        margin-top: 10px;
+        margin-bottom: 2px;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 7px 9px;
+        border-radius: 6px;
+        border: 1px solid #f1cfd9;
+        outline: none;
+        font-size: 0.9rem;
+        box-sizing: border-box;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: #e78dac;
+        box-shadow: 0 0 0 2px rgba(231, 141, 172, 0.18);
+      }
+
+      .btn-row {
+        margin-top: 15px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: none;
+        border-radius: 999px;
+        padding: 8px 16px;
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+
+      .btn-primary {
+        background: #f28cb7;
+        color: white;
+      }
+
+      .btn-secondary {
+        background: #ffffff;
+        color: #f28cb7;
+        border: 1px solid #f28cb7;
+      }
+
+      .pill-btn {
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 0.75rem;
+        border: none;
+        cursor: pointer;
+      }
+
+      .pill-edit {
+        background: #ffffff;
+        border: 1px solid #f28cb7;
+        color: #f28cb7;
+        margin-right: 4px;
+      }
+
+      .pill-delete {
+        background: #ff6b81;
+        color: white;
+      }
+
+      .table-card {
+        margin-top: 25px;
+        padding: 15px 18px;
+        border-radius: 16px;
+        background: #fff7fa;
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+        background: white;
+      }
+
+      th,
+      td {
+        padding: 8px 10px;
+        text-align: left;
+        border: 1px solid #f1cfd9;
+      }
+
+      thead {
+        background: #f7b8cc;
+      }
+
+      th {
+        font-weight: 600;
+      }
+
+      tbody tr:hover {
+        background: #fff0f6;
+      }
+
+      .chip {
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .status_Not\ Started {
+        background: #ffd6eb;
+        color: #c05a7d;
+      }
+
+      .status_In\ Progress {
+        background: #ffeab6;
+        color: #c77d10;
+      }
+
+      .status_Complete {
+        background: #d7f7d7;
+        color: #2d8b3f;
+      }
+
+      .status_Overdue {
+        background: #ffd6d6;
+        color: #c12323;
+      }
+
+      .small {
+        font-size: 0.8rem;
+        color: #9a7b8f;
+        margin-top: 4px;
+      }
+
+      .stat-row {
+        margin-top: 8px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.85rem;
+      }
+
+      @media (max-width: 700px) {
+        .wrapper {
+          margin: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper">
+      <h1>Assignment Tracker</h1>
+      <div class="subtitle">Static tracker with local saved data ✨</div>
+
+      <!-- Add/Edit + Summary -->
+      <div class="flex">
+        <!-- Form Card -->
+        <div class="card">
+          <h2>Add / Edit Assignment</h2>
+          <form id="assignmentForm">
+            <!-- hidden id used for editing -->
+            <input type="hidden" id="assignmentId" />
+
+            <label for="className">Class</label>
+            <input id="className" required placeholder="e.g. Calculus" />
+
+            <label for="assignmentName">Assignment</label>
+            <input id="assignmentName" required placeholder="e.g. Homework 3" />
+
+            <label for="status">Status</label>
+            <select id="status">
+              <option value="">Select…</option>
+              <option>Not Started</option>
+              <option>In Progress</option>
+              <option>Complete</option>
+              <option>Overdue</option>
+            </select>
+
+            <label for="dueDate">Due Date</label>
+            <input id="dueDate" type="date" />
+
+            <div class="btn-row">
+              <button type="submit" class="btn-primary">Save</button>
+              <button type="button" class="btn-secondary" onclick="clearForm()">
+                Clear
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Summary card -->
+        <div class="card">
+          <h2>Summary</h2>
+          <div class="stat-row">
+            <span>Today</span>
+            <span id="todayLabel"></span>
+          </div>
+          <div class="stat-row">
+            <span>Total Assignments</span>
+            <span id="totalAssignments">0</span>
+          </div>
+          <div class="stat-row">
+            <span>Complete</span>
+            <span id="completeCount">0</span>
+          </div>
+          <div class="stat-row">
+            <span>In Progress</span>
+            <span id="inProgressCount">0</span>
+          </div>
+          <div class="stat-row">
+            <span>Not Started</span>
+            <span id="notStartedCount">0</span>
+          </div>
+          <div class="stat-row">
+            <span>Overdue</span>
+            <span id="overdueCount">0</span>
+          </div>
+          <div class="small" id="completionPercent"></div>
+        </div>
+      </div>
+
+      <!-- Bottom: spreadsheet-style table -->
+      <div class="table-card">
+        <h2 style="margin-top: 0">Assignments</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Class</th>
+              <th>Assignment</th>
+              <th>Status</th>
+              <th>Due Date</th>
+              <th>Days Left</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="assignmentTableBody">
+            <!-- Filled by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      // ====== Local storage setup ======
+      const STORAGE_KEY = "assignmentTrackerData_v1";
+
+      // Read assignments from localStorage
+      function loadFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed;
+        } catch (e) {
+          console.error("Error reading from localStorage", e);
+          return [];
+        }
+      }
+
+      // Save assignments to localStorage
+      function saveToStorage(assignments) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(assignments));
+        } catch (e) {
+          console.error("Error writing to localStorage", e);
+        }
+      }
+
+      // Generate a simple unique id
+      function generateId() {
+        return "a_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+      }
+
+      // ====== State ======
+      let assignments = [];
+
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("todayLabel").textContent =
+          new Date().toLocaleDateString();
+
+        // Load saved data
+        assignments = loadFromStorage();
+        renderAll();
+
+        document
+          .getElementById("assignmentForm")
+          .addEventListener("submit", (e) => {
+            e.preventDefault();
+            saveFromForm();
+          });
+      });
+
+      // ====== Form and CRUD logic ======
+      function clearForm() {
+        document.getElementById("assignmentId").value = "";
+        document.getElementById("className").value = "";
+        document.getElementById("assignmentName").value = "";
+        document.getElementById("status").value = "";
+        document.getElementById("dueDate").value = "";
+      }
+
+      function saveFromForm() {
+        const id = document.getElementById("assignmentId").value || null;
+        const className = document.getElementById("className").value.trim();
+        const assignmentName = document
+          .getElementById("assignmentName")
+          .value.trim();
+        const status = document.getElementById("status").value;
+        const dueDate = document.getElementById("dueDate").value || null;
+
+        if (!className || !assignmentName) {
+          alert("Please enter both Class and Assignment.");
+          return;
+        }
+
+        if (id) {
+          // Update existing
+          const idx = assignments.findIndex((a) => a.id === id);
+          if (idx !== -1) {
+            assignments[idx].className = className;
+            assignments[idx].assignment = assignmentName;
+            assignments[idx].status = status;
+            assignments[idx].dueDate = dueDate;
+          }
+        } else {
+          // New assignment
+          assignments.push({
+            id: generateId(),
+            className,
+            assignment: assignmentName,
+            status,
+            dueDate
+          });
+        }
+
+        saveToStorage(assignments);
+        clearForm();
+        renderAll();
+      }
+
+      function editAssignment(id) {
+        const a = assignments.find((x) => x.id === id);
+        if (!a) return;
+
+        document.getElementById("assignmentId").value = a.id;
+        document.getElementById("className").value = a.className || "";
+        document.getElementById("assignmentName").value = a.assignment || "";
+        document.getElementById("status").value = a.status || "";
+
+        if (a.dueDate) {
+          document.getElementById("dueDate").value = a.dueDate;
+        } else {
+          document.getElementById("dueDate").value = "";
+        }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function deleteAssignment(id) {
+        if (!confirm("Delete this assignment?")) return;
+        assignments = assignments.filter((a) => a.id !== id);
+        saveToStorage(assignments);
+        renderAll();
+      }
+
+      // ====== Rendering ======
+      function renderAll() {
+        renderTable();
+        updateSummary();
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById("assignmentTableBody");
+        tbody.innerHTML = "";
+
+        // Sort by class then assignment for tidy view
+        const sorted = [...assignments].sort((a, b) => {
+          const ca = (a.className || "").localeCompare(b.className || "");
+          if (ca !== 0) return ca;
+          return (a.assignment || "").localeCompare(b.assignment || "");
+        });
+
+        const today = new Date();
+
+        sorted.forEach((a, index) => {
+          const tr = document.createElement("tr");
+
+          // Index
+          const idxTd = document.createElement("td");
+          idxTd.textContent = index + 1;
+
+          // Class
+          const classTd = document.createElement("td");
+          classTd.textContent = a.className || "";
+
+          // Assignment
+          const assignTd = document.createElement("td");
+          assignTd.textContent = a.assignment || "";
+
+          // Status
+          const statusTd = document.createElement("td");
+          const statusSpan = document.createElement("span");
+          statusSpan.className =
+            "chip status_" + (a.status || "").replace(" ", "_");
+          statusSpan.textContent = a.status || "";
+          statusTd.appendChild(statusSpan);
+
+          // Due date + days left
+          const dueTd = document.createElement("td");
+          const daysTd = document.createElement("td");
+
+          let daysLeft = "";
+          if (a.dueDate) {
+            const d = new Date(a.dueDate + "T00:00:00");
+            dueTd.textContent = d.toLocaleDateString();
+            const diffMs = d.getTime() - today.getTime();
+            daysLeft = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+          } else {
+            dueTd.textContent = "";
+          }
+          daysTd.textContent = daysLeft === "" ? "" : daysLeft;
+
+          // Actions
+          const actionsTd = document.createElement("td");
+          const editBtn = document.createElement("button");
+          editBtn.className = "pill-btn pill-edit";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", () => editAssignment(a.id));
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "pill-btn pill-delete";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", () => deleteAssignment(a.id));
+
+          actionsTd.appendChild(editBtn);
+          actionsTd.appendChild(delBtn);
+
+          tr.appendChild(idxTd);
+          tr.appendChild(classTd);
+          tr.appendChild(assignTd);
+          tr.appendChild(statusTd);
+          tr.appendChild(dueTd);
+          tr.appendChild(daysTd);
+          tr.appendChild(actionsTd);
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      function updateSummary() {
+        const total = assignments.length;
+        const complete = assignments.filter(
+          (a) => a.status === "Complete"
+        ).length;
+        const inProgress = assignments.filter(
+          (a) => a.status === "In Progress"
+        ).length;
+        const notStarted = assignments.filter(
+          (a) => a.status === "Not Started"
+        ).length;
+        const overdue = assignments.filter(
+          (a) => a.status === "Overdue"
+        ).length;
+
+        document.getElementById("totalAssignments").textContent = total;
+        document.getElementById("completeCount").textContent = complete;
+        document.getElementById("inProgressCount").textContent = inProgress;
+        document.getElementById("notStartedCount").textContent = notStarted;
+        document.getElementById("overdueCount").textContent = overdue;
+
+        const pct = total === 0 ? 0 : Math.round((complete / total) * 100);
+        document.getElementById(
+          "completionPercent"
+        ).textContent = `Completion: ${pct}%`;
+      }
+    </script>
+  </body>
+</html>
