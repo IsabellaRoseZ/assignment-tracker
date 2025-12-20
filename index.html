@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Assignment Tracker</title>
 
-    <!-- Chart.js (free CDN) -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Chart.js (CDN) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <style>
       :root {
@@ -18,9 +18,9 @@
         --line: #f1cfd9;
         --header: #f7b8cc;
         --pink: #f28cb7;
+        --pink2: #f7d3df;
         --danger: #ff6b81;
         --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-        --radius: 20px;
       }
 
       body {
@@ -37,7 +37,7 @@
         margin: 28px auto;
         padding: 18px 18px 34px;
         background: #ffffff;
-        border-radius: var(--radius);
+        border-radius: 20px;
         box-shadow: var(--shadow);
       }
 
@@ -45,7 +45,6 @@
         text-align: center;
         font-size: 2.25rem;
         margin: 6px 0 6px;
-        letter-spacing: 0.2px;
       }
 
       .subtitle {
@@ -59,31 +58,20 @@
         gap: 16px;
       }
 
-      /* Top widgets row */
       .top-widgets {
         grid-template-columns: 260px 1fr 1fr;
-        align-items: stretch;
       }
 
-      /* Form + summary row */
       .bottom-widgets {
         grid-template-columns: 1fr 360px;
         align-items: start;
+        margin-top: 16px;
       }
 
       .card {
         padding: 14px 16px;
         border-radius: 16px;
         background: var(--card);
-      }
-
-      .card.alt {
-        background: var(--card2);
-      }
-
-      .card h2 {
-        margin: 0 0 10px;
-        font-size: 1.05rem;
       }
 
       .date-card {
@@ -93,7 +81,6 @@
         padding: 10px 12px;
         display: grid;
         gap: 6px;
-        height: 100%;
       }
 
       .date-card .label {
@@ -115,8 +102,8 @@
         background: #fff;
         border-radius: 16px;
         padding: 12px;
-        height: 100%;
         border: 1px solid var(--line);
+        min-height: 280px;
       }
 
       .chart-title {
@@ -148,12 +135,6 @@
         font-size: 0.95rem;
         box-sizing: border-box;
         background: #fff;
-      }
-
-      input:focus,
-      select:focus {
-        border-color: #e78dac;
-        box-shadow: 0 0 0 2px rgba(231, 141, 172, 0.18);
       }
 
       .btn-row {
@@ -202,7 +183,6 @@
         color: white;
       }
 
-      /* Summary */
       .stat-row {
         margin-top: 8px;
         display: flex;
@@ -230,8 +210,6 @@
         border-collapse: collapse;
         font-size: 0.95rem;
         background: white;
-        border-radius: 10px;
-        overflow: hidden;
       }
 
       th,
@@ -250,10 +228,6 @@
         font-weight: 700;
       }
 
-      tbody tr:hover {
-        background: #fff0f6;
-      }
-
       .chip {
         padding: 3px 10px;
         border-radius: 999px;
@@ -267,23 +241,30 @@
         background: #ffd6eb;
         color: #c05a7d;
       }
-
       .status_In\ Progress {
         background: #ffeab6;
         color: #c77d10;
       }
-
       .status_Complete {
         background: #d7f7d7;
         color: #2d8b3f;
       }
-
       .status_Overdue {
         background: #ffd6d6;
         color: #c12323;
       }
 
-      /* Responsive */
+      .error-banner {
+        display: none;
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: #fff0f6;
+        border: 1px solid var(--line);
+        color: #7a3a55;
+        font-size: 0.9rem;
+      }
+
       @media (max-width: 980px) {
         .top-widgets {
           grid-template-columns: 1fr;
@@ -291,8 +272,8 @@
         .bottom-widgets {
           grid-template-columns: 1fr;
         }
-        .chart-canvas {
-          height: 220px;
+        .chart-wrap {
+          min-height: 260px;
         }
       }
     </style>
@@ -303,8 +284,10 @@
       <h1>Assignment Tracker</h1>
       <div class="subtitle">Saved locally in your browser (localStorage) ✨</div>
 
+      <div id="chartError" class="error-banner"></div>
+
       <!-- TOP: Date + Donut + Classes chart -->
-      <div class="grid top-widgets">
+      <div class="grid top-widgets" style="margin-top: 14px">
         <div class="date-card">
           <div class="label">Today's Date</div>
           <div class="value" id="todayCard"></div>
@@ -322,9 +305,9 @@
       </div>
 
       <!-- Form + Summary -->
-      <div class="grid bottom-widgets" style="margin-top: 16px">
+      <div class="grid bottom-widgets">
         <div class="card">
-          <h2>Add / Edit Assignment</h2>
+          <h2 style="margin: 0 0 10px">Add / Edit Assignment</h2>
           <form id="assignmentForm">
             <input type="hidden" id="assignmentId" />
 
@@ -348,20 +331,19 @@
 
             <div class="btn-row">
               <button type="submit" class="btn-primary">Save</button>
-              <button type="button" class="btn-secondary" onclick="clearForm()">
+              <button type="button" class="btn-secondary" id="clearBtn">
                 Clear
               </button>
             </div>
 
             <div class="small">
-              Tip: Your data is saved to this browser/device. Clearing site data
-              will remove it.
+              Data is saved to this browser/device. Clearing site data removes it.
             </div>
           </form>
         </div>
 
         <div class="card">
-          <h2>Summary</h2>
+          <h2 style="margin: 0 0 10px">Summary</h2>
           <div class="stat-row">
             <span>Total Assignments</span>
             <span id="totalAssignments">0</span>
@@ -408,7 +390,7 @@
 
     <script>
       // ===== localStorage =====
-      const STORAGE_KEY = "assignmentTrackerData_v2";
+      const STORAGE_KEY = "assignmentTracker_local_v3";
 
       function loadFromStorage() {
         try {
@@ -416,38 +398,43 @@
           if (!raw) return [];
           const parsed = JSON.parse(raw);
           return Array.isArray(parsed) ? parsed : [];
-        } catch {
+        } catch (e) {
+          console.error("localStorage read error", e);
           return [];
         }
       }
 
       function saveToStorage(data) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+          console.error("localStorage write error", e);
+        }
       }
 
       function generateId() {
         return "a_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
       }
 
-      // ===== state =====
-      let assignments = [];
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
 
-      // ===== charts =====
-      let donutChart = null;
-      let classChart = null;
-
-      // Helpers
       function formatDateCard(d) {
-        // Example: 24 Jul 24
         const parts = new Intl.DateTimeFormat(undefined, {
           day: "2-digit",
           month: "short",
           year: "2-digit",
         }).formatToParts(d);
 
-        const day = parts.find(p => p.type === "day")?.value ?? "";
-        const month = parts.find(p => p.type === "month")?.value ?? "";
-        const year = parts.find(p => p.type === "year")?.value ?? "";
+        const day = parts.find((p) => p.type === "day")?.value ?? "";
+        const month = parts.find((p) => p.type === "month")?.value ?? "";
+        const year = parts.find((p) => p.type === "year")?.value ?? "";
         return `${day} ${month} ${year}`;
       }
 
@@ -459,15 +446,24 @@
         return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
       }
 
-      function normalizeStatusForClass(status) {
-        // Used for CSS class names
+      function statusClass(status) {
         return (status || "").replace(" ", "_");
       }
 
-      // ===== init =====
+      // ===== state =====
+      let assignments = [];
+      let donutChart = null;
+      let classChart = null;
+
+      function showChartError(msg) {
+        const el = document.getElementById("chartError");
+        el.style.display = "block";
+        el.textContent = msg;
+      }
+
+      // Wait until DOM is ready
       document.addEventListener("DOMContentLoaded", () => {
-        const now = new Date();
-        document.getElementById("todayCard").textContent = formatDateCard(now);
+        document.getElementById("todayCard").textContent = formatDateCard(new Date());
 
         assignments = loadFromStorage();
 
@@ -476,8 +472,34 @@
           saveFromForm();
         });
 
+        document.getElementById("clearBtn").addEventListener("click", () => {
+          clearForm();
+        });
+
         renderAll();
+
+        // Charts might not be ready yet (Chart.js loads with defer).
+        // Try to initialize charts once Chart is available.
+        waitForChartJsThenDraw();
       });
+
+      function waitForChartJsThenDraw() {
+        const maxTries = 50; // ~5 seconds
+        let tries = 0;
+
+        const timer = setInterval(() => {
+          tries++;
+          if (window.Chart) {
+            clearInterval(timer);
+            updateCharts(); // initial draw
+            return;
+          }
+          if (tries >= maxTries) {
+            clearInterval(timer);
+            showChartError("Charts couldn't load (Chart.js blocked/offline). The tracker still works.");
+          }
+        }, 100);
+      }
 
       // ===== CRUD =====
       function clearForm() {
@@ -501,7 +523,7 @@
         }
 
         if (id) {
-          const idx = assignments.findIndex(a => a.id === id);
+          const idx = assignments.findIndex((a) => a.id === id);
           if (idx !== -1) {
             assignments[idx] = { ...assignments[idx], className, assignment: assignmentName, status, dueDate };
           }
@@ -518,10 +540,11 @@
         saveToStorage(assignments);
         clearForm();
         renderAll();
+        updateCharts();
       }
 
       function editAssignment(id) {
-        const a = assignments.find(x => x.id === id);
+        const a = assignments.find((x) => x.id === id);
         if (!a) return;
 
         document.getElementById("assignmentId").value = a.id;
@@ -535,48 +558,38 @@
 
       function deleteAssignment(id) {
         if (!confirm("Delete this assignment?")) return;
-        assignments = assignments.filter(a => a.id !== id);
+        assignments = assignments.filter((a) => a.id !== id);
         saveToStorage(assignments);
         renderAll();
+        updateCharts();
       }
 
       // ===== render =====
       function renderAll() {
         renderTable();
         updateSummary();
-        updateCharts();
       }
 
       function renderTable() {
         const tbody = document.getElementById("assignmentTableBody");
         tbody.innerHTML = "";
 
-        // Sort: by class, then due date (blank last), then assignment
         const sorted = [...assignments].sort((a, b) => {
           const ca = (a.className || "").localeCompare(b.className || "");
           if (ca !== 0) return ca;
-
-          const ad = a.dueDate ? new Date(a.dueDate) : null;
-          const bd = b.dueDate ? new Date(b.dueDate) : null;
-          if (ad && bd && ad.getTime() !== bd.getTime()) return ad - bd;
-          if (ad && !bd) return -1;
-          if (!ad && bd) return 1;
-
           return (a.assignment || "").localeCompare(b.assignment || "");
         });
 
         sorted.forEach((a, index) => {
-          const tr = document.createElement("tr");
-
           const dueStr = a.dueDate ? new Date(a.dueDate + "T00:00:00").toLocaleDateString() : "";
           const daysLeft = computeDaysLeft(a.dueDate);
-          const statusCls = normalizeStatusForClass(a.status);
 
+          const tr = document.createElement("tr");
           tr.innerHTML = `
             <td>${index + 1}</td>
-            <td>${escapeHtml(a.className || "")}</td>
-            <td>${escapeHtml(a.assignment || "")}</td>
-            <td><span class="chip status_${statusCls}">${escapeHtml(a.status || "")}</span></td>
+            <td>${escapeHtml(a.className)}</td>
+            <td>${escapeHtml(a.assignment)}</td>
+            <td><span class="chip status_${statusClass(a.status)}">${escapeHtml(a.status)}</span></td>
             <td>${escapeHtml(dueStr)}</td>
             <td>${daysLeft === "" ? "" : daysLeft}</td>
             <td></td>
@@ -603,10 +616,10 @@
 
       function updateSummary() {
         const total = assignments.length;
-        const complete = assignments.filter(a => a.status === "Complete").length;
-        const inProgress = assignments.filter(a => a.status === "In Progress").length;
-        const notStarted = assignments.filter(a => a.status === "Not Started").length;
-        const overdue = assignments.filter(a => a.status === "Overdue").length;
+        const complete = assignments.filter((a) => a.status === "Complete").length;
+        const inProgress = assignments.filter((a) => a.status === "In Progress").length;
+        const notStarted = assignments.filter((a) => a.status === "Not Started").length;
+        const overdue = assignments.filter((a) => a.status === "Overdue").length;
 
         document.getElementById("totalAssignments").textContent = total;
         document.getElementById("completeCount").textContent = complete;
@@ -618,33 +631,54 @@
         document.getElementById("completionPercent").textContent = `Completion: ${pct}%`;
       }
 
+      // ===== charts (safe) =====
       function updateCharts() {
-        // Donut: Complete vs Not Complete
+        if (!window.Chart) return; // Chart.js not loaded (yet)
+
         const total = assignments.length;
-        const complete = assignments.filter(a => a.status === "Complete").length;
+        const complete = assignments.filter((a) => a.status === "Complete").length;
         const notComplete = Math.max(0, total - complete);
         const pct = total === 0 ? 0 : Math.round((complete / total) * 100);
 
-        // Bar: counts per class
+        // Classes
         const classCounts = {};
         for (const a of assignments) {
           const key = (a.className || "Unlabeled").trim() || "Unlabeled";
           classCounts[key] = (classCounts[key] || 0) + 1;
         }
-        const classLabels = Object.keys(classCounts).sort((a, b) => a.localeCompare(b));
-        const classValues = classLabels.map(k => classCounts[k]);
+        const labels = Object.keys(classCounts).sort((a, b) => a.localeCompare(b));
+        const values = labels.map((k) => classCounts[k]);
 
-        // Build / update Donut
-        const donutCtx = document.getElementById("donutChart");
+        // Donut
+        const donutCanvas = document.getElementById("donutChart");
         if (donutChart) donutChart.destroy();
-        donutChart = new Chart(donutCtx, {
+
+        const centerTextPlugin = {
+          id: "centerTextPlugin",
+          afterDraw(chart) {
+            const { ctx } = chart;
+            const meta = chart.getDatasetMeta(0);
+            if (!meta?.data?.length) return;
+            const x = meta.data[0].x;
+            const y = meta.data[0].y;
+
+            ctx.save();
+            ctx.fillStyle = "#4a3944";
+            ctx.font = "700 22px system-ui";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(`${pct}%`, x, y);
+            ctx.restore();
+          },
+        };
+
+        donutChart = new Chart(donutCanvas, {
           type: "doughnut",
           data: {
             labels: ["Complete", "Not Complete"],
             datasets: [
               {
                 data: [complete, notComplete],
-                // soft pink palette
                 backgroundColor: ["#f28cb7", "#f7d3df"],
                 borderWidth: 0,
               },
@@ -654,43 +688,23 @@
             responsive: true,
             maintainAspectRatio: false,
             cutout: "72%",
-            plugins: {
-              legend: { display: false },
-              tooltip: { enabled: true },
-            },
+            plugins: { legend: { display: false } },
           },
-          plugins: [{
-            id: "centerText",
-            afterDraw(chart) {
-              const { ctx } = chart;
-              const meta = chart.getDatasetMeta(0);
-              if (!meta?.data?.[0]) return;
-
-              const x = meta.data[0].x;
-              const y = meta.data[0].y;
-
-              ctx.save();
-              ctx.fillStyle = "#4a3944";
-              ctx.font = "700 22px system-ui";
-              ctx.textAlign = "center";
-              ctx.textBaseline = "middle";
-              ctx.fillText(`${pct}%`, x, y);
-              ctx.restore();
-            }
-          }]
+          plugins: [centerTextPlugin],
         });
 
-        // Build / update Bar
-        const barCtx = document.getElementById("classChart");
+        // Bar
+        const barCanvas = document.getElementById("classChart");
         if (classChart) classChart.destroy();
-        classChart = new Chart(barCtx, {
+
+        classChart = new Chart(barCanvas, {
           type: "bar",
           data: {
-            labels: classLabels.length ? classLabels : ["No data"],
+            labels: labels.length ? labels : ["No data"],
             datasets: [
               {
                 label: "Assignments",
-                data: classLabels.length ? classValues : [0],
+                data: labels.length ? values : [0],
                 backgroundColor: "#f28cb7",
                 borderRadius: 6,
               },
@@ -699,33 +713,13 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
-              tooltip: { enabled: true },
-            },
+            plugins: { legend: { display: false } },
             scales: {
-              x: {
-                grid: { display: false },
-                ticks: { color: "#4a3944", maxRotation: 0, autoSkip: true },
-              },
-              y: {
-                beginAtZero: true,
-                ticks: { color: "#4a3944", precision: 0 },
-                grid: { color: "rgba(241, 207, 217, 0.6)" },
-              },
+              x: { grid: { display: false } },
+              y: { beginAtZero: true, ticks: { precision: 0 } },
             },
           },
         });
-      }
-
-      // basic HTML escaping for table safety
-      function escapeHtml(str) {
-        return String(str)
-          .replaceAll("&", "&amp;")
-          .replaceAll("<", "&lt;")
-          .replaceAll(">", "&gt;")
-          .replaceAll('"', "&quot;")
-          .replaceAll("'", "&#039;");
       }
     </script>
   </body>
