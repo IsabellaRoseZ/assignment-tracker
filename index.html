@@ -21,6 +21,11 @@
         --pink2: #f7d3df;
         --danger: #ff6b81;
         --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        --ink: #3a2c33;
+      }
+
+      * {
+        box-sizing: border-box;
       }
 
       body {
@@ -35,7 +40,7 @@
       .wrapper {
         max-width: 1100px;
         margin: 28px auto;
-        padding: 18px 18px 34px;
+        padding: 18px 18px 22px;
         background: #ffffff;
         border-radius: 20px;
         box-shadow: var(--shadow);
@@ -49,8 +54,17 @@
 
       .subtitle {
         text-align: center;
-        margin: 0 0 18px;
+        margin: 0 0 12px;
         color: var(--muted);
+      }
+
+      /* ===== Dashboard layout: fixed height + scroll table only ===== */
+      .dashboard {
+        /* Keep the dashboard feeling “fixed” */
+        height: min(78vh, 760px);
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 16px;
       }
 
       .grid {
@@ -58,14 +72,21 @@
         gap: 16px;
       }
 
+      /* Top widgets row */
       .top-widgets {
         grid-template-columns: 260px 1fr 1fr;
+        align-items: stretch;
       }
 
+      /* FIX: keep top cards in a fixed location */
+      .top-widgets > * {
+        height: 280px;
+      }
+
+      /* Form + summary row */
       .bottom-widgets {
         grid-template-columns: 1fr 360px;
         align-items: start;
-        margin-top: 16px;
       }
 
       .card {
@@ -74,50 +95,61 @@
         background: var(--card);
       }
 
+      /* ===== Today card: match screenshot (center + thin inner border) ===== */
       .date-card {
         background: #fff;
-        border: 2px solid #3a2c33;
+        border: 2px solid var(--ink);
         border-radius: 12px;
-        padding: 10px 12px;
+        padding: 12px;
+        height: 100%;
         display: grid;
-        gap: 6px;
+        grid-template-rows: auto 1fr;
+        gap: 10px;
       }
 
       .date-card .label {
-        font-weight: 700;
-        font-size: 0.95rem;
+        font-weight: 800;
+        font-size: 1rem;
       }
 
       .date-card .value {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         text-align: center;
-        font-weight: 700;
-        font-size: 1.15rem;
-        padding: 10px 8px;
-        border: 1px solid #3a2c33;
-        border-radius: 8px;
+        font-weight: 800;
+        font-size: 1.2rem;
+        padding: 14px 8px;
+        border: 1px solid var(--ink); /* thin inner border */
+        border-radius: 10px;
         background: #fff3f7;
+        letter-spacing: 0.3px;
       }
 
+      /* ===== Charts ===== */
       .chart-wrap {
         background: #fff;
         border-radius: 16px;
         padding: 12px;
+        height: 100%;
         border: 1px solid var(--line);
-        min-height: 280px;
+        display: flex;
+        flex-direction: column;
       }
 
       .chart-title {
-        font-weight: 700;
+        font-weight: 800;
         margin: 2px 0 8px;
         font-size: 0.95rem;
       }
 
       .chart-canvas {
-        width: 100%;
-        height: 240px;
+        flex: 1;
+        width: 100% !important;
+        height: 100% !important;
       }
 
-      /* Form */
+      /* ===== Form ===== */
       label {
         display: block;
         font-size: 0.85rem;
@@ -133,8 +165,13 @@
         border: 1px solid var(--line);
         outline: none;
         font-size: 0.95rem;
-        box-sizing: border-box;
         background: #fff;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: #e78dac;
+        box-shadow: 0 0 0 2px rgba(231, 141, 172, 0.18);
       }
 
       .btn-row {
@@ -183,6 +220,7 @@
         color: white;
       }
 
+      /* ===== Summary ===== */
       .stat-row {
         margin-top: 8px;
         display: flex;
@@ -196,13 +234,29 @@
         margin-top: 8px;
       }
 
-      /* Table */
+      /* ===== Table ===== */
       .table-card {
-        margin-top: 18px;
         padding: 14px 16px;
         border-radius: 16px;
         background: var(--card2);
-        overflow-x: auto;
+        display: flex;
+        flex-direction: column;
+        min-height: 0; /* important for inner scrolling */
+      }
+
+      .table-title {
+        margin: 0 0 10px;
+        font-weight: 800;
+        font-size: 1.05rem;
+      }
+
+      /* Scroll only the table area */
+      .table-scroll {
+        overflow: auto;
+        border-radius: 12px;
+        background: #fff;
+        border: 1px solid var(--line);
+        min-height: 0;
       }
 
       table {
@@ -216,16 +270,17 @@
       td {
         padding: 10px 10px;
         text-align: left;
-        border: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
         vertical-align: middle;
+        white-space: nowrap;
       }
 
-      thead {
+      thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
         background: var(--header);
-      }
-
-      th {
-        font-weight: 700;
+        border-bottom: 1px solid var(--line);
       }
 
       .chip {
@@ -234,7 +289,6 @@
         font-size: 0.8rem;
         display: inline-flex;
         align-items: center;
-        white-space: nowrap;
       }
 
       .status_Not\ Started {
@@ -265,15 +319,27 @@
         font-size: 0.9rem;
       }
 
+      /* Responsive */
       @media (max-width: 980px) {
+        .dashboard {
+          height: auto; /* on mobile, let it flow naturally */
+        }
+
         .top-widgets {
           grid-template-columns: 1fr;
         }
+
+        .top-widgets > * {
+          height: 260px;
+        }
+
         .bottom-widgets {
           grid-template-columns: 1fr;
         }
-        .chart-wrap {
-          min-height: 260px;
+
+        th,
+        td {
+          white-space: normal;
         }
       }
     </style>
@@ -283,114 +349,118 @@
     <div class="wrapper">
       <h1>Assignment Tracker</h1>
       <div class="subtitle">Saved locally in your browser (localStorage) ✨</div>
-
       <div id="chartError" class="error-banner"></div>
 
-      <!-- TOP: Date + Donut + Classes chart -->
-      <div class="grid top-widgets" style="margin-top: 14px">
-        <div class="date-card">
-          <div class="label">Today's Date</div>
-          <div class="value" id="todayCard"></div>
+      <div class="dashboard">
+        <!-- TOP: Date + Donut + Classes chart -->
+        <div class="grid top-widgets">
+          <div class="date-card">
+            <div class="label">Today's Date</div>
+            <div class="value" id="todayCard"></div>
+          </div>
+
+          <div class="chart-wrap">
+            <div class="chart-title">Completion</div>
+            <canvas id="donutChart" class="chart-canvas"></canvas>
+          </div>
+
+          <div class="chart-wrap">
+            <div class="chart-title">Classes</div>
+            <canvas id="classChart" class="chart-canvas"></canvas>
+          </div>
         </div>
 
-        <div class="chart-wrap">
-          <div class="chart-title">Completion</div>
-          <canvas id="donutChart" class="chart-canvas"></canvas>
-        </div>
+        <!-- Bottom section: form+summary + table (table scrolls) -->
+        <div class="grid" style="grid-template-rows: auto 1fr; min-height: 0;">
+          <div class="grid bottom-widgets">
+            <div class="card">
+              <h2 style="margin: 0 0 10px; font-weight: 800">Add / Edit Assignment</h2>
+              <form id="assignmentForm">
+                <input type="hidden" id="assignmentId" />
 
-        <div class="chart-wrap">
-          <div class="chart-title">Classes</div>
-          <canvas id="classChart" class="chart-canvas"></canvas>
-        </div>
-      </div>
+                <label for="className">Class</label>
+                <input id="className" required placeholder="e.g. Math" />
 
-      <!-- Form + Summary -->
-      <div class="grid bottom-widgets">
-        <div class="card">
-          <h2 style="margin: 0 0 10px">Add / Edit Assignment</h2>
-          <form id="assignmentForm">
-            <input type="hidden" id="assignmentId" />
+                <label for="assignmentName">Assignment</label>
+                <input id="assignmentName" required placeholder="e.g. Homework 3" />
 
-            <label for="className">Class</label>
-            <input id="className" required placeholder="e.g. Math" />
+                <label for="status">Status</label>
+                <select id="status">
+                  <option value="">Select…</option>
+                  <option>Not Started</option>
+                  <option>In Progress</option>
+                  <option>Complete</option>
+                  <option>Overdue</option>
+                </select>
 
-            <label for="assignmentName">Assignment</label>
-            <input id="assignmentName" required placeholder="e.g. Homework 3" />
+                <label for="dueDate">Due Date</label>
+                <input id="dueDate" type="date" />
 
-            <label for="status">Status</label>
-            <select id="status">
-              <option value="">Select…</option>
-              <option>Not Started</option>
-              <option>In Progress</option>
-              <option>Complete</option>
-              <option>Overdue</option>
-            </select>
+                <div class="btn-row">
+                  <button type="submit" class="btn-primary">Save</button>
+                  <button type="button" class="btn-secondary" id="clearBtn">
+                    Clear
+                  </button>
+                </div>
 
-            <label for="dueDate">Due Date</label>
-            <input id="dueDate" type="date" />
-
-            <div class="btn-row">
-              <button type="submit" class="btn-primary">Save</button>
-              <button type="button" class="btn-secondary" id="clearBtn">
-                Clear
-              </button>
+                <div class="small">
+                  Data saves to this browser/device. Clearing site data removes it.
+                </div>
+              </form>
             </div>
 
-            <div class="small">
-              Data is saved to this browser/device. Clearing site data removes it.
+            <div class="card">
+              <h2 style="margin: 0 0 10px; font-weight: 800">Summary</h2>
+              <div class="stat-row">
+                <span>Total Assignments</span>
+                <span id="totalAssignments">0</span>
+              </div>
+              <div class="stat-row">
+                <span>Complete</span>
+                <span id="completeCount">0</span>
+              </div>
+              <div class="stat-row">
+                <span>In Progress</span>
+                <span id="inProgressCount">0</span>
+              </div>
+              <div class="stat-row">
+                <span>Not Started</span>
+                <span id="notStartedCount">0</span>
+              </div>
+              <div class="stat-row">
+                <span>Overdue</span>
+                <span id="overdueCount">0</span>
+              </div>
+              <div class="small" id="completionPercent"></div>
             </div>
-          </form>
-        </div>
+          </div>
 
-        <div class="card">
-          <h2 style="margin: 0 0 10px">Summary</h2>
-          <div class="stat-row">
-            <span>Total Assignments</span>
-            <span id="totalAssignments">0</span>
+          <div class="table-card">
+            <div class="table-title">Assignments</div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 44px">#</th>
+                    <th>Class</th>
+                    <th>Assignment</th>
+                    <th style="width: 140px">Status</th>
+                    <th style="width: 130px">Due Date</th>
+                    <th style="width: 90px">Days Left</th>
+                    <th style="width: 160px">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="assignmentTableBody"></tbody>
+              </table>
+            </div>
           </div>
-          <div class="stat-row">
-            <span>Complete</span>
-            <span id="completeCount">0</span>
-          </div>
-          <div class="stat-row">
-            <span>In Progress</span>
-            <span id="inProgressCount">0</span>
-          </div>
-          <div class="stat-row">
-            <span>Not Started</span>
-            <span id="notStartedCount">0</span>
-          </div>
-          <div class="stat-row">
-            <span>Overdue</span>
-            <span id="overdueCount">0</span>
-          </div>
-          <div class="small" id="completionPercent"></div>
         </div>
-      </div>
-
-      <!-- Table -->
-      <div class="table-card">
-        <h2 style="margin: 0 0 10px">Assignments</h2>
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 44px">#</th>
-              <th>Class</th>
-              <th>Assignment</th>
-              <th style="width: 140px">Status</th>
-              <th style="width: 130px">Due Date</th>
-              <th style="width: 90px">Days Left</th>
-              <th style="width: 160px">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="assignmentTableBody"></tbody>
-        </table>
       </div>
     </div>
 
     <script>
       // ===== localStorage =====
-      const STORAGE_KEY = "assignmentTracker_local_v3";
+      const STORAGE_KEY = "assignmentTracker_local_v4";
 
       function loadFromStorage() {
         try {
@@ -461,7 +531,6 @@
         el.textContent = msg;
       }
 
-      // Wait until DOM is ready
       document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("todayCard").textContent = formatDateCard(new Date());
 
@@ -477,9 +546,6 @@
         });
 
         renderAll();
-
-        // Charts might not be ready yet (Chart.js loads with defer).
-        // Try to initialize charts once Chart is available.
         waitForChartJsThenDraw();
       });
 
@@ -491,7 +557,7 @@
           tries++;
           if (window.Chart) {
             clearInterval(timer);
-            updateCharts(); // initial draw
+            updateCharts();
             return;
           }
           if (tries >= maxTries) {
@@ -631,16 +697,15 @@
         document.getElementById("completionPercent").textContent = `Completion: ${pct}%`;
       }
 
-      // ===== charts (safe) =====
+      // ===== charts =====
       function updateCharts() {
-        if (!window.Chart) return; // Chart.js not loaded (yet)
+        if (!window.Chart) return;
 
         const total = assignments.length;
         const complete = assignments.filter((a) => a.status === "Complete").length;
         const notComplete = Math.max(0, total - complete);
         const pct = total === 0 ? 0 : Math.round((complete / total) * 100);
 
-        // Classes
         const classCounts = {};
         for (const a of assignments) {
           const key = (a.className || "Unlabeled").trim() || "Unlabeled";
@@ -659,12 +724,13 @@
             const { ctx } = chart;
             const meta = chart.getDatasetMeta(0);
             if (!meta?.data?.length) return;
+
             const x = meta.data[0].x;
             const y = meta.data[0].y;
 
             ctx.save();
             ctx.fillStyle = "#4a3944";
-            ctx.font = "700 22px system-ui";
+            ctx.font = "800 22px system-ui";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(`${pct}%`, x, y);
