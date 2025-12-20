@@ -21,29 +21,20 @@
         --ink: #3a2c33;
       }
 
-      * {
-        box-sizing: border-box;
-      }
-
-      html,
-      body {
-        height: 100%;
-        margin: 0;
-      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
 
       body {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-          sans-serif;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         background: var(--bg);
         color: var(--text);
         display: flex;
         justify-content: center;
       }
 
-      /* App shell */
       .wrapper {
         width: min(1100px, 100%);
-        height: 100vh; /* lock to viewport */
+        height: 100vh;                 /* lock to viewport */
         display: flex;
         flex-direction: column;
         gap: 12px;
@@ -52,6 +43,7 @@
         background: #fff;
         border-radius: 20px;
         box-shadow: var(--shadow);
+        overflow: hidden;              /* KEY: prevent page overflow */
       }
 
       h1 {
@@ -66,47 +58,51 @@
         color: var(--muted);
       }
 
-      /* ===== MAIN LAYOUT (fix fullscreen stretching) ===== */
+      /* MAIN dashboard grid */
       .app-content {
         flex: 1;
         min-height: 0;
-
-        /* KEY: fixed top row, auto middle, table gets rest */
         display: grid;
-        grid-template-rows: 280px auto 1fr;
+
+        /* KEY: force table to stay visible */
+        grid-template-rows: 270px minmax(220px, auto) 1fr;
         gap: 16px;
       }
 
-      .grid {
-        display: grid;
-        gap: 16px;
-      }
+      .grid { display: grid; gap: 16px; }
 
-      /* TOP WIDGETS: fixed height row */
+      /* TOP */
       .top-widgets {
-        height: 280px;
+        height: 270px;
         grid-template-columns: 260px 1fr 1fr;
         align-items: stretch;
       }
+      .top-widgets > * { height: 100%; }
 
-      .top-widgets > * {
-        height: 100%;
-      }
-
-      /* MIDDLE: form + summary */
+      /* MIDDLE */
       .bottom-widgets {
         grid-template-columns: 1fr 360px;
-        align-items: start;
-        align-self: start;
+        align-items: stretch;
+
+        /* KEY: middle row cannot grow and hide the table */
+        max-height: 260px;
       }
 
       .card {
         padding: 14px 16px;
         border-radius: 16px;
         background: var(--card);
+        overflow: hidden; /* keep cards from expanding weirdly */
       }
 
-      /* Today card */
+      /* make form card scroll internally if needed */
+      .card-scroll {
+        height: 100%;
+        overflow: auto;
+        padding-right: 6px;
+      }
+
+      /* Today */
       .date-card {
         background: #fff;
         border: 2px solid var(--ink);
@@ -117,26 +113,18 @@
         grid-template-rows: auto 1fr;
         gap: 10px;
       }
-
-      .date-card .label {
-        font-weight: 800;
-        font-size: 1rem;
-      }
-
+      .date-card .label { font-weight: 800; font-size: 1rem; }
       .date-card .value {
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        display: flex; align-items: center; justify-content: center;
         text-align: center;
-        font-weight: 800;
-        font-size: 1.15rem;
+        font-weight: 800; font-size: 1.15rem;
         border: 1px solid var(--ink);
         border-radius: 10px;
         background: #fff3f7;
         letter-spacing: 0.3px;
       }
 
-      /* Chart cards */
+      /* charts */
       .chart-wrap {
         background: #fff;
         border-radius: 16px;
@@ -147,54 +135,27 @@
         flex-direction: column;
         overflow: hidden;
       }
-
-      .chart-title {
-        font-weight: 800;
-        margin: 2px 0 8px;
-        font-size: 0.95rem;
-      }
-
+      .chart-title { font-weight: 800; margin: 2px 0 8px; font-size: 0.95rem; }
       .chart-body {
-        flex: 1;
-        min-height: 0;
-        display: grid;
-        place-items: center;
+        flex: 1; min-height: 0;
+        display: grid; place-items: center;
         border-top: 1px solid rgba(241, 207, 217, 0.7);
         padding-top: 10px;
       }
+      .svg-wrap { width: 100%; height: 100%; display: grid; place-items: center; }
 
-      /* Form */
-      label {
-        display: block;
-        font-size: 0.85rem;
-        margin-top: 10px;
-        margin-bottom: 4px;
-      }
-
-      input,
-      select {
+      /* form */
+      label { display: block; font-size: 0.85rem; margin-top: 10px; margin-bottom: 4px; }
+      input, select {
         width: 100%;
         padding: 9px 10px;
-        border-radius: 8px;
+        border-radius: 10px;
         border: 1px solid var(--line);
         outline: none;
         font-size: 0.95rem;
         background: #fff;
       }
-
-      input:focus,
-      select:focus {
-        border-color: #e78dac;
-        box-shadow: 0 0 0 2px rgba(231, 141, 172, 0.18);
-      }
-
-      .btn-row {
-        margin-top: 14px;
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
-
+      .btn-row { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
       button {
         border: none;
         border-radius: 999px;
@@ -202,17 +163,8 @@
         font-size: 0.95rem;
         cursor: pointer;
       }
-
-      .btn-primary {
-        background: var(--pink);
-        color: white;
-      }
-
-      .btn-secondary {
-        background: #fff;
-        color: var(--pink);
-        border: 1px solid var(--pink);
-      }
+      .btn-primary { background: var(--pink); color: white; }
+      .btn-secondary { background: #fff; color: var(--pink); border: 1px solid var(--pink); }
 
       .pill-btn {
         border-radius: 999px;
@@ -222,33 +174,14 @@
         cursor: pointer;
         margin-right: 6px;
       }
+      .pill-edit { background: #fff; border: 1px solid var(--pink); color: var(--pink); }
+      .pill-delete { background: var(--danger); color: white; }
 
-      .pill-edit {
-        background: #fff;
-        border: 1px solid var(--pink);
-        color: var(--pink);
-      }
+      /* summary */
+      .stat-row { margin-top: 8px; display: flex; justify-content: space-between; font-size: 0.92rem; }
+      .small { font-size: 0.85rem; color: #9a7b8f; margin-top: 8px; }
 
-      .pill-delete {
-        background: var(--danger);
-        color: white;
-      }
-
-      /* Summary */
-      .stat-row {
-        margin-top: 8px;
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.92rem;
-      }
-
-      .small {
-        font-size: 0.85rem;
-        color: #9a7b8f;
-        margin-top: 8px;
-      }
-
-      /* TABLE AREA: only this scrolls */
+      /* TABLE: always visible + scrollable */
       .table-card {
         background: var(--card2);
         border-radius: 16px;
@@ -258,13 +191,7 @@
         flex-direction: column;
         gap: 10px;
       }
-
-      .table-title {
-        margin: 0;
-        font-weight: 800;
-        font-size: 1.05rem;
-      }
-
+      .table-title { margin: 0; font-weight: 800; font-size: 1.05rem; }
       .table-scroll {
         flex: 1;
         min-height: 0;
@@ -274,22 +201,14 @@
         border: 1px solid var(--line);
       }
 
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.95rem;
-        background: white;
-      }
-
-      th,
-      td {
+      table { width: 100%; border-collapse: collapse; font-size: 0.95rem; background: white; }
+      th, td {
         padding: 10px 10px;
         text-align: left;
         border-bottom: 1px solid var(--line);
         vertical-align: middle;
         white-space: nowrap;
       }
-
       thead th {
         position: sticky;
         top: 0;
@@ -298,74 +217,20 @@
         border-bottom: 1px solid var(--line);
       }
 
-      .chip {
-        padding: 3px 10px;
-        border-radius: 999px;
-        font-size: 0.8rem;
-        display: inline-flex;
-        align-items: center;
-      }
-
-      .status_Not\ Started {
-        background: #ffd6eb;
-        color: #c05a7d;
-      }
-
-      .status_In\ Progress {
-        background: #ffeab6;
-        color: #c77d10;
-      }
-
-      .status_Complete {
-        background: #d7f7d7;
-        color: #2d8b3f;
-      }
-
-      .status_Overdue {
-        background: #ffd6d6;
-        color: #c12323;
-      }
-
-      .svg-wrap {
-        width: 100%;
-        height: 100%;
-        display: grid;
-        place-items: center;
-      }
+      .chip { padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; display: inline-flex; align-items: center; }
+      .status_Not\ Started { background: #ffd6eb; color: #c05a7d; }
+      .status_In\ Progress { background: #ffeab6; color: #c77d10; }
+      .status_Complete { background: #d7f7d7; color: #2d8b3f; }
+      .status_Overdue { background: #ffd6d6; color: #c12323; }
 
       @media (max-width: 980px) {
-        .wrapper {
-          border-radius: 0;
-          height: auto; /* mobile: allow normal flow */
-          min-height: 100vh;
-        }
-
-        .app-content {
-          display: flex;
-          flex-direction: column;
-        }
-
-        .top-widgets {
-          grid-template-columns: 1fr;
-          height: auto;
-        }
-
-        .top-widgets > * {
-          height: 240px;
-        }
-
-        .bottom-widgets {
-          grid-template-columns: 1fr;
-        }
-
-        th,
-        td {
-          white-space: normal;
-        }
-
-        .table-scroll {
-          max-height: 55vh; /* keep table usable on small screens */
-        }
+        .wrapper { border-radius: 0; overflow: auto; height: auto; min-height: 100vh; }
+        .app-content { display: flex; flex-direction: column; }
+        .top-widgets { grid-template-columns: 1fr; height: auto; }
+        .top-widgets > * { height: 240px; }
+        .bottom-widgets { grid-template-columns: 1fr; max-height: none; }
+        th, td { white-space: normal; }
+        .table-scroll { max-height: 55vh; }
       }
     </style>
   </head>
@@ -400,66 +265,56 @@
           </div>
         </div>
 
-        <!-- MIDDLE: FORM + SUMMARY -->
+        <!-- MIDDLE -->
         <div class="grid bottom-widgets">
           <div class="card">
-            <h2 style="margin: 0 0 10px; font-weight: 800">
-              Add / Edit Assignment
-            </h2>
-            <form id="assignmentForm">
-              <input type="hidden" id="assignmentId" />
+            <div class="card-scroll">
+              <h2 style="margin: 0 0 10px; font-weight: 800">Add / Edit Assignment</h2>
+              <form id="assignmentForm">
+                <input type="hidden" id="assignmentId" />
 
-              <label for="className">Class</label>
-              <input id="className" required placeholder="e.g. Math" />
+                <label for="className">Class</label>
+                <input id="className" required placeholder="e.g. Math" />
 
-              <label for="assignmentName">Assignment</label>
-              <input id="assignmentName" required placeholder="e.g. Homework 3" />
+                <label for="assignmentName">Assignment</label>
+                <input id="assignmentName" required placeholder="e.g. Homework 3" />
 
-              <label for="status">Status</label>
-              <select id="status">
-                <option value="">Select…</option>
-                <option>Not Started</option>
-                <option>In Progress</option>
-                <option>Complete</option>
-                <option>Overdue</option>
-              </select>
+                <label for="status">Status</label>
+                <select id="status">
+                  <option value="">Select…</option>
+                  <option>Not Started</option>
+                  <option>In Progress</option>
+                  <option>Complete</option>
+                  <option>Overdue</option>
+                </select>
 
-              <label for="dueDate">Due Date</label>
-              <input id="dueDate" type="date" />
+                <label for="dueDate">Due Date</label>
+                <input id="dueDate" type="date" />
 
-              <div class="btn-row">
-                <button type="submit" class="btn-primary">Save</button>
-                <button type="button" class="btn-secondary" id="clearBtn">
-                  Clear
-                </button>
-              </div>
+                <div class="btn-row">
+                  <button type="submit" class="btn-primary">Save</button>
+                  <button type="button" class="btn-secondary" id="clearBtn">Clear</button>
+                </div>
 
-              <div class="small">Data saves to this browser/device.</div>
-            </form>
+                <div class="small">Data saves to this browser/device. Clearing site data removes it.</div>
+              </form>
+            </div>
           </div>
 
           <div class="card">
-            <h2 style="margin: 0 0 10px; font-weight: 800">Summary</h2>
-            <div class="stat-row">
-              <span>Total</span><span id="totalAssignments">0</span>
+            <div class="card-scroll">
+              <h2 style="margin: 0 0 10px; font-weight: 800">Summary</h2>
+              <div class="stat-row"><span>Total Assignments</span><span id="totalAssignments">0</span></div>
+              <div class="stat-row"><span>Complete</span><span id="completeCount">0</span></div>
+              <div class="stat-row"><span>In Progress</span><span id="inProgressCount">0</span></div>
+              <div class="stat-row"><span>Not Started</span><span id="notStartedCount">0</span></div>
+              <div class="stat-row"><span>Overdue</span><span id="overdueCount">0</span></div>
+              <div class="small" id="completionPercent"></div>
             </div>
-            <div class="stat-row">
-              <span>Complete</span><span id="completeCount">0</span>
-            </div>
-            <div class="stat-row">
-              <span>In Progress</span><span id="inProgressCount">0</span>
-            </div>
-            <div class="stat-row">
-              <span>Not Started</span><span id="notStartedCount">0</span>
-            </div>
-            <div class="stat-row">
-              <span>Overdue</span><span id="overdueCount">0</span>
-            </div>
-            <div class="small" id="completionPercent"></div>
           </div>
         </div>
 
-        <!-- BOTTOM: TABLE (scroll only here) -->
+        <!-- BOTTOM -->
         <div class="table-card">
           <div class="table-title">Assignments</div>
           <div class="table-scroll">
@@ -483,7 +338,7 @@
     </div>
 
     <script>
-      const STORAGE_KEY = "assignmentTracker_local_svg_fixed_v2";
+      const STORAGE_KEY = "assignmentTracker_local_svg_fixed_v3";
       let assignments = [];
 
       function loadFromStorage() {
@@ -515,12 +370,7 @@
       }
 
       function formatDateCard(d) {
-        const parts = new Intl.DateTimeFormat(undefined, {
-          day: "2-digit",
-          month: "short",
-          year: "2-digit",
-        }).formatToParts(d);
-
+        const parts = new Intl.DateTimeFormat(undefined, { day: "2-digit", month: "short", year: "2-digit" }).formatToParts(d);
         const day = parts.find((p) => p.type === "day")?.value ?? "";
         const month = parts.find((p) => p.type === "month")?.value ?? "";
         const year = parts.find((p) => p.type === "year")?.value ?? "";
@@ -576,22 +426,10 @@
         if (id) {
           const idx = assignments.findIndex((a) => a.id === id);
           if (idx !== -1) {
-            assignments[idx] = {
-              ...assignments[idx],
-              className,
-              assignment: assignmentName,
-              status,
-              dueDate,
-            };
+            assignments[idx] = { ...assignments[idx], className, assignment: assignmentName, status, dueDate };
           }
         } else {
-          assignments.push({
-            id: generateId(),
-            className,
-            assignment: assignmentName,
-            status,
-            dueDate,
-          });
+          assignments.push({ id: generateId(), className, assignment: assignmentName, status, dueDate });
         }
 
         saveToStorage(assignments);
@@ -608,8 +446,6 @@
         document.getElementById("assignmentName").value = a.assignment || "";
         document.getElementById("status").value = a.status || "";
         document.getElementById("dueDate").value = a.dueDate || "";
-
-        window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
       function deleteAssignment(id) {
@@ -637,9 +473,7 @@
         });
 
         sorted.forEach((a, index) => {
-          const dueStr = a.dueDate
-            ? new Date(a.dueDate + "T00:00:00").toLocaleDateString()
-            : "";
+          const dueStr = a.dueDate ? new Date(a.dueDate + "T00:00:00").toLocaleDateString() : "";
           const daysLeft = computeDaysLeft(a.dueDate);
 
           const tr = document.createElement("tr");
@@ -695,8 +529,7 @@
         const complete = assignments.filter((a) => a.status === "Complete").length;
         const pct = total === 0 ? 0 : Math.round((complete / total) * 100);
 
-        const size = 190,
-          stroke = 16;
+        const size = 190, stroke = 16;
         const r = (size - stroke) / 2;
         const c = 2 * Math.PI * r;
         const progress = (pct / 100) * c;
@@ -720,6 +553,7 @@
           const k = (a.className || "Unlabeled").trim() || "Unlabeled";
           counts[k] = (counts[k] || 0) + 1;
         }
+
         const labels = Object.keys(counts).sort((a, b) => a.localeCompare(b));
         const shown = labels.slice(0, 8);
         const values = shown.map((k) => counts[k]);
@@ -730,8 +564,7 @@
           return;
         }
 
-        const w = 320,
-          h = 210;
+        const w = 320, h = 210;
         const pad = { top: 10, right: 12, bottom: 34, left: 26 };
         const plotW = w - pad.left - pad.right;
         const plotH = h - pad.top - pad.bottom;
