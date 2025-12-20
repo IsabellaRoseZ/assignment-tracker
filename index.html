@@ -22,34 +22,28 @@
       }
 
       * { box-sizing: border-box; }
-
-      html, body {
-        height: 100%;
-        margin: 0;
-      }
+      html, body { height: 100%; margin: 0; }
 
       body {
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         background: var(--bg);
         color: var(--text);
-        overflow: hidden; /* KEY: prevent page scrolling */
         display: flex;
         justify-content: center;
       }
 
       .wrapper {
         width: min(1100px, 100%);
-        height: 100vh;               /* KEY: lock to viewport */
-        max-height: 100vh;
+        height: 100vh;                 /* lock to viewport */
         display: flex;
         flex-direction: column;
         gap: 12px;
         margin: 0 auto;
-        padding: 16px 16px 14px;
+        padding: 18px;
         background: #fff;
         border-radius: 20px;
         box-shadow: var(--shadow);
-        overflow: hidden;            /* KEY: clip anything trying to expand */
+        overflow: hidden;              /* KEY: prevent page overflow */
       }
 
       h1 {
@@ -64,52 +58,51 @@
         color: var(--muted);
       }
 
-      /* MAIN LAYOUT (fixed heights so nothing can push table away) */
+      /* MAIN dashboard grid */
       .app-content {
         flex: 1;
         min-height: 0;
         display: grid;
 
-        /* KEY: top fixed, middle fixed-ish, bottom takes rest */
-        grid-template-rows: 270px 260px 1fr;
-        gap: 14px;
+        /* KEY: force table to stay visible */
+        grid-template-rows: 270px minmax(220px, auto) 1fr;
+        gap: 16px;
       }
 
-      .grid { display: grid; gap: 14px; }
+      .grid { display: grid; gap: 16px; }
 
       /* TOP */
       .top-widgets {
+        height: 270px;
         grid-template-columns: 260px 1fr 1fr;
         align-items: stretch;
-        height: 270px;
-        min-height: 270px;
       }
       .top-widgets > * { height: 100%; }
 
-      /* MIDDLE (hard cap) */
+      /* MIDDLE */
       .bottom-widgets {
         grid-template-columns: 1fr 360px;
-        height: 260px;
-        min-height: 260px;
-        max-height: 260px;
         align-items: stretch;
+
+        /* KEY: middle row cannot grow and hide the table */
+        max-height: 260px;
       }
 
       .card {
         padding: 14px 16px;
         border-radius: 16px;
         background: var(--card);
-        overflow: hidden; /* KEY: prevent the card itself from growing */
+        overflow: hidden; /* keep cards from expanding weirdly */
       }
 
-      /* internal scroll area inside fixed-height middle cards */
+      /* make form card scroll internally if needed */
       .card-scroll {
         height: 100%;
         overflow: auto;
         padding-right: 6px;
       }
 
-      /* Today card */
+      /* Today */
       .date-card {
         background: #fff;
         border: 2px solid var(--ink);
@@ -120,24 +113,18 @@
         grid-template-rows: auto 1fr;
         gap: 10px;
       }
-      .date-card .label {
-        font-weight: 800;
-        font-size: 1rem;
-      }
+      .date-card .label { font-weight: 800; font-size: 1rem; }
       .date-card .value {
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        display: flex; align-items: center; justify-content: center;
         text-align: center;
-        font-weight: 800;
-        font-size: 1.15rem;
+        font-weight: 800; font-size: 1.15rem;
         border: 1px solid var(--ink);
         border-radius: 10px;
         background: #fff3f7;
         letter-spacing: 0.3px;
       }
 
-      /* Chart cards */
+      /* charts */
       .chart-wrap {
         background: #fff;
         border-radius: 16px;
@@ -148,46 +135,17 @@
         flex-direction: column;
         overflow: hidden;
       }
-      .chart-title {
-        font-weight: 800;
-        margin: 2px 0 8px;
-        font-size: 0.95rem;
-      }
+      .chart-title { font-weight: 800; margin: 2px 0 8px; font-size: 0.95rem; }
       .chart-body {
-        flex: 1;
-        min-height: 0;
-        display: grid;
-        place-items: center;
+        flex: 1; min-height: 0;
+        display: grid; place-items: center;
         border-top: 1px solid rgba(241, 207, 217, 0.7);
         padding-top: 10px;
-        overflow: hidden;
       }
+      .svg-wrap { width: 100%; height: 100%; display: grid; place-items: center; }
 
-      /* Make SVG charts responsive and NEVER overflow */
-      .svg-wrap {
-        width: 100%;
-        height: 100%;
-        max-width: 100%;
-        max-height: 100%;
-        display: grid;
-        place-items: center;
-        overflow: hidden;
-      }
-      .svg-wrap svg {
-        width: 100%;
-        height: 100%;
-        max-width: 100%;
-        max-height: 100%;
-        display: block;
-      }
-
-      /* Form */
-      label {
-        display: block;
-        font-size: 0.85rem;
-        margin-top: 10px;
-        margin-bottom: 4px;
-      }
+      /* form */
+      label { display: block; font-size: 0.85rem; margin-top: 10px; margin-bottom: 4px; }
       input, select {
         width: 100%;
         padding: 9px 10px;
@@ -197,17 +155,7 @@
         font-size: 0.95rem;
         background: #fff;
       }
-      input:focus, select:focus {
-        border-color: #e78dac;
-        box-shadow: 0 0 0 2px rgba(231, 141, 172, 0.18);
-      }
-
-      .btn-row {
-        margin-top: 12px;
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
+      .btn-row { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
       button {
         border: none;
         border-radius: 999px;
@@ -215,7 +163,7 @@
         font-size: 0.95rem;
         cursor: pointer;
       }
-      .btn-primary { background: var(--pink); color: #fff; }
+      .btn-primary { background: var(--pink); color: white; }
       .btn-secondary { background: #fff; color: var(--pink); border: 1px solid var(--pink); }
 
       .pill-btn {
@@ -225,25 +173,15 @@
         border: none;
         cursor: pointer;
         margin-right: 6px;
-        white-space: nowrap;
       }
       .pill-edit { background: #fff; border: 1px solid var(--pink); color: var(--pink); }
-      .pill-delete { background: var(--danger); color: #fff; }
+      .pill-delete { background: var(--danger); color: white; }
 
-      .stat-row {
-        margin-top: 8px;
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.92rem;
-      }
+      /* summary */
+      .stat-row { margin-top: 8px; display: flex; justify-content: space-between; font-size: 0.92rem; }
+      .small { font-size: 0.85rem; color: #9a7b8f; margin-top: 8px; }
 
-      .small {
-        font-size: 0.85rem;
-        color: #9a7b8f;
-        margin-top: 8px;
-      }
-
-      /* TABLE AREA (ONLY this scrolls vertically if needed) */
+      /* TABLE: always visible + scrollable */
       .table-card {
         background: var(--card2);
         border-radius: 16px;
@@ -253,26 +191,17 @@
         flex-direction: column;
         gap: 10px;
       }
-      .table-title {
-        margin: 0;
-        font-weight: 800;
-        font-size: 1.05rem;
-      }
+      .table-title { margin: 0; font-weight: 800; font-size: 1.05rem; }
       .table-scroll {
         flex: 1;
         min-height: 0;
-        overflow: auto; /* KEY: scrolling happens here */
+        overflow: auto;
         border-radius: 12px;
         background: #fff;
         border: 1px solid var(--line);
       }
 
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.95rem;
-        background: #fff;
-      }
+      table { width: 100%; border-collapse: collapse; font-size: 0.95rem; background: white; }
       th, td {
         padding: 10px 10px;
         text-align: left;
@@ -288,31 +217,18 @@
         border-bottom: 1px solid var(--line);
       }
 
-      .chip {
-        padding: 3px 10px;
-        border-radius: 999px;
-        font-size: 0.8rem;
-        display: inline-flex;
-        align-items: center;
-      }
+      .chip { padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; display: inline-flex; align-items: center; }
       .status_Not\ Started { background: #ffd6eb; color: #c05a7d; }
       .status_In\ Progress { background: #ffeab6; color: #c77d10; }
       .status_Complete { background: #d7f7d7; color: #2d8b3f; }
       .status_Overdue { background: #ffd6d6; color: #c12323; }
 
-      /* Responsive */
       @media (max-width: 980px) {
-        body { overflow: auto; }
-        .wrapper {
-          border-radius: 0;
-          height: auto;
-          min-height: 100vh;
-          overflow: visible;
-        }
+        .wrapper { border-radius: 0; overflow: auto; height: auto; min-height: 100vh; }
         .app-content { display: flex; flex-direction: column; }
-        .top-widgets { grid-template-columns: 1fr; height: auto; min-height: 0; }
+        .top-widgets { grid-template-columns: 1fr; height: auto; }
         .top-widgets > * { height: 240px; }
-        .bottom-widgets { grid-template-columns: 1fr; height: auto; max-height: none; }
+        .bottom-widgets { grid-template-columns: 1fr; max-height: none; }
         th, td { white-space: normal; }
         .table-scroll { max-height: 55vh; }
       }
@@ -422,7 +338,7 @@
     </div>
 
     <script>
-      const STORAGE_KEY = "assignmentTracker_local_final_no_overflow_v1";
+      const STORAGE_KEY = "assignmentTracker_local_svg_fixed_v3";
       let assignments = [];
 
       function loadFromStorage() {
@@ -524,6 +440,7 @@
       function editAssignment(id) {
         const a = assignments.find((x) => x.id === id);
         if (!a) return;
+
         document.getElementById("assignmentId").value = a.id;
         document.getElementById("className").value = a.className || "";
         document.getElementById("assignmentName").value = a.assignment || "";
@@ -571,6 +488,7 @@
           `;
 
           const actionsTd = tr.querySelector("td:last-child");
+
           const editBtn = document.createElement("button");
           editBtn.className = "pill-btn pill-edit";
           editBtn.textContent = "Edit";
@@ -583,6 +501,7 @@
 
           actionsTd.appendChild(editBtn);
           actionsTd.appendChild(delBtn);
+
           tbody.appendChild(tr);
         });
       }
@@ -616,7 +535,7 @@
         const progress = (pct / 100) * c;
 
         container.innerHTML = `
-          <svg viewBox="0 0 ${size} ${size}" aria-label="Completion donut">
+          <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
             <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#f7d3df" stroke-width="${stroke}" />
             <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#f28cb7" stroke-width="${stroke}"
               stroke-linecap="round" stroke-dasharray="${progress} ${c - progress}"
@@ -627,10 +546,8 @@
         `;
       }
 
-      /* prettier bar chart: gridlines + values + responsive SVG */
       function renderClassBars() {
         const container = document.getElementById("classBarContainer");
-
         const counts = {};
         for (const a of assignments) {
           const k = (a.className || "Unlabeled").trim() || "Unlabeled";
@@ -647,45 +564,32 @@
           return;
         }
 
-        const W = 520, H = 260;
-        const pad = { top: 14, right: 14, bottom: 46, left: 34 };
-        const plotW = W - pad.left - pad.right;
-        const plotH = H - pad.top - pad.bottom;
-
-        const gap = 14;
-        const barW = Math.max(18, (plotW - gap * (shown.length - 1)) / shown.length);
-
-        // gridlines (0..maxVal)
-        const ticks = Math.min(5, maxVal);
-        let grid = "";
-        for (let i = 0; i <= ticks; i++) {
-          const y = pad.top + (plotH - (i / ticks) * plotH);
-          grid += `<line x1="${pad.left}" y1="${y}" x2="${pad.left + plotW}" y2="${y}" stroke="rgba(0,0,0,0.08)" />`;
-        }
-
-        const palette = ["#f28cb7", "#f6a6c7", "#f7b8cc", "#f9c9da", "#f28cb7", "#f6a6c7", "#f7b8cc", "#f9c9da"];
+        const w = 320, h = 210;
+        const pad = { top: 10, right: 12, bottom: 34, left: 26 };
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+        const gap = 10;
+        const barW = Math.max(12, (plotW - gap * (shown.length - 1)) / shown.length);
 
         let bars = "";
         for (let i = 0; i < shown.length; i++) {
           const v = values[i];
-          const barH = (v / maxVal) * plotH;
+          const barH = Math.round((v / maxVal) * plotH);
           const x = pad.left + i * (barW + gap);
           const y = pad.top + (plotH - barH);
-
-          const labFull = shown[i];
-          const lab = labFull.length > 10 ? labFull.slice(0, 9) + "…" : labFull;
+          const lab = shown[i].length > 8 ? shown[i].slice(0, 7) + "…" : shown[i];
 
           bars += `
-            <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="10" fill="${palette[i % palette.length]}" />
-            <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="12" font-weight="800" fill="#4a3944">${v}</text>
-            <text x="${x + barW / 2}" y="${pad.top + plotH + 22}" text-anchor="middle" font-size="12" fill="#4a3944">${escapeHtml(lab)}</text>
+            <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="#f28cb7" />
+            <text x="${x + barW / 2}" y="${pad.top + plotH + 18}" text-anchor="middle" font-size="11" fill="#4a3944">
+              ${escapeHtml(lab)}
+            </text>
           `;
         }
 
         container.innerHTML = `
-          <svg viewBox="0 0 ${W} ${H}" aria-label="Assignments by class bar chart" preserveAspectRatio="xMidYMid meet">
-            ${grid}
-            <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${pad.left + plotW}" y2="${pad.top + plotH}" stroke="rgba(0,0,0,0.18)" />
+          <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+            <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${pad.left + plotW}" y2="${pad.top + plotH}" stroke="rgba(0,0,0,0.12)" />
             ${bars}
           </svg>
         `;
