@@ -19,27 +19,25 @@
         --danger: #ff6b81;
         --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
         --ink: #3a2c33;
-
-        /* Responsive row heights (prevents table collapsing to 0px) */
-        --topH: clamp(210px, 28vh, 270px);
-        --midH: clamp(200px, 26vh, 260px);
       }
 
       * { box-sizing: border-box; }
       html, body { height: 100%; margin: 0; }
 
+      /* Dashboard mode: page does not scroll; only the table does */
       body {
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         background: var(--bg);
         color: var(--text);
-        overflow: hidden; /* dashboard style */
+        overflow: hidden; /* KEY */
         display: flex;
         justify-content: center;
       }
 
       .wrapper {
         width: min(1100px, 100%);
-        height: 100vh;
+        height: 100vh;            /* KEY */
+        max-height: 100vh;        /* KEY */
         padding: 16px;
         background: #fff;
         border-radius: 20px;
@@ -47,7 +45,7 @@
         display: flex;
         flex-direction: column;
         gap: 12px;
-        overflow: hidden; /* prevent the page itself from scrolling */
+        overflow: hidden;         /* KEY */
       }
 
       h1 {
@@ -62,20 +60,30 @@
         color: var(--muted);
       }
 
-      /* KEY: table ALWAYS gets space */
-      .app-content {
+      /* ✅ FIX: table ALWAYS gets space (and fits on screen) */
+      .app-content{
         flex: 1;
         min-height: 0;
         display: grid;
-        grid-template-rows: var(--topH) var(--midH) minmax(220px, 1fr);
+        grid-template-rows:
+          clamp(150px, 18vh, 190px)     /* TOP */
+          clamp(140px, 18vh, 180px)     /* MIDDLE */
+          minmax(320px, 1fr);           /* BOTTOM (Assignments) */
         gap: 14px;
       }
 
-      .grid { display: grid; gap: 14px; }
+      .grid { display: grid; gap: 14px; min-height: 0; }
 
-      /* Top widgets */
+      /* TOP */
       .top-widgets {
         grid-template-columns: 260px 1fr 1fr;
+        align-items: stretch;
+        min-height: 0;
+      }
+
+      /* MIDDLE */
+      .bottom-widgets {
+        grid-template-columns: 1fr 360px;
         align-items: stretch;
         min-height: 0;
       }
@@ -83,9 +91,16 @@
       .card {
         background: var(--card);
         border-radius: 16px;
-        padding: 14px 16px;
-        overflow: hidden;
+        padding: 12px 14px;
+        overflow: hidden;  /* prevents growth */
         min-height: 0;
+      }
+
+      /* internal scroll if content too tall */
+      .card-scroll {
+        height: 100%;
+        overflow: auto;
+        padding-right: 6px;
       }
 
       /* Today card */
@@ -94,7 +109,6 @@
         border: 2px solid var(--ink);
         border-radius: 12px;
         padding: 12px;
-        height: 100%;
         display: grid;
         grid-template-rows: auto 1fr;
         gap: 10px;
@@ -106,7 +120,7 @@
         display: grid;
         place-items: center;
         font-weight: 800;
-        font-size: 1.15rem;
+        font-size: 1.05rem;
         border: 1px solid var(--ink);
         border-radius: 10px;
         background: #fff3f7;
@@ -117,8 +131,7 @@
       .chart-wrap {
         background: #fff;
         border-radius: 16px;
-        padding: 12px;
-        height: 100%;
+        padding: 10px 12px;
         border: 1px solid var(--line);
         display: flex;
         flex-direction: column;
@@ -138,45 +151,26 @@
         display: grid;
         place-items: center;
         border-top: 1px solid rgba(241, 207, 217, 0.7);
-        padding-top: 10px;
+        padding-top: 8px;
         overflow: hidden;
       }
 
-      /* IMPORTANT: donut should NEVER be cut off.
-         We size it by width and keep height auto. */
-      .donut-host svg {
-        width: min(210px, 100%);
+      /* ✅ FIX: donut never crops; size by width, height auto */
+      #donutContainer svg {
+        width: min(180px, 100%);
         height: auto;
         display: block;
       }
 
-      /* Bar chart should scale to box nicely */
-      .bar-host svg {
+      /* bar chart fills available area */
+      #classBarContainer svg {
         width: 100%;
         height: 100%;
         display: block;
       }
 
-      /* Middle row (form + summary) */
-      .bottom-widgets {
-        grid-template-columns: 1fr 360px;
-        align-items: stretch;
-        min-height: 0;
-      }
-
-      .card-scroll {
-        height: 100%;
-        overflow: auto; /* internal scroll if needed */
-        padding-right: 6px;
-      }
-
-      label {
-        display: block;
-        font-size: 0.85rem;
-        margin-top: 10px;
-        margin-bottom: 4px;
-      }
-
+      /* Form */
+      label { display: block; font-size: 0.85rem; margin-top: 10px; margin-bottom: 4px; }
       input, select {
         width: 100%;
         padding: 9px 10px;
@@ -187,18 +181,7 @@
         background: #fff;
       }
 
-      input:focus, select:focus {
-        border-color: #e78dac;
-        box-shadow: 0 0 0 2px rgba(231, 141, 172, 0.18);
-      }
-
-      .btn-row {
-        margin-top: 12px;
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
-
+      .btn-row { margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap; }
       button {
         border: none;
         border-radius: 999px;
@@ -222,25 +205,15 @@
       .pill-edit { background: #fff; border: 1px solid var(--pink); color: var(--pink); }
       .pill-delete { background: var(--danger); color: #fff; }
 
-      .stat-row {
-        margin-top: 8px;
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.92rem;
-      }
+      .stat-row { margin-top: 8px; display: flex; justify-content: space-between; font-size: 0.92rem; }
+      .small { font-size: 0.85rem; color: #9a7b8f; margin-top: 8px; }
 
-      .small {
-        font-size: 0.85rem;
-        color: #9a7b8f;
-        margin-top: 8px;
-      }
-
-      /* Table row ALWAYS visible and scrollable */
+      /* ✅ BOTTOM: Assignments table always visible + scrolls */
       .table-card {
         background: var(--card2);
         border-radius: 16px;
-        padding: 14px 16px;
-        min-height: 0;
+        padding: 12px 14px;
+        min-height: 0;                 /* KEY */
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -250,8 +223,8 @@
 
       .table-scroll {
         flex: 1;
-        min-height: 0;
-        overflow: auto; /* only area that scrolls */
+        min-height: 0;                 /* KEY */
+        overflow: auto;                /* KEY: only area that scrolls */
         border-radius: 12px;
         background: #fff;
         border: 1px solid var(--line);
@@ -291,7 +264,7 @@
       .status_Complete { background: #d7f7d7; color: #2d8b3f; }
       .status_Overdue { background: #ffd6d6; color: #c12323; }
 
-      /* Responsive: stack on small screens */
+      /* Mobile: allow page scroll (dashboard layout is too tight) */
       @media (max-width: 980px) {
         body { overflow: auto; }
         .wrapper { height: auto; min-height: 100vh; overflow: visible; border-radius: 0; }
@@ -321,12 +294,12 @@
 
           <div class="chart-wrap">
             <div class="chart-title">Completion</div>
-            <div class="chart-body donut-host" id="donutContainer"></div>
+            <div class="chart-body" id="donutContainer"></div>
           </div>
 
           <div class="chart-wrap">
             <div class="chart-title">Classes</div>
-            <div class="chart-body bar-host" id="classBarContainer"></div>
+            <div class="chart-body" id="classBarContainer"></div>
           </div>
         </div>
 
@@ -403,7 +376,7 @@
     </div>
 
     <script>
-      const STORAGE_KEY = "assignmentTracker_local_fix_v4";
+      const STORAGE_KEY = "assignmentTracker_local_fixed_dashboard_v1";
       let assignments = [];
 
       function loadFromStorage() {
@@ -467,7 +440,6 @@
 
         renderAll();
 
-        // Redraw charts on resize so they never look cut off
         window.addEventListener("resize", () => {
           renderDonut();
           renderClassBars();
@@ -593,7 +565,6 @@
         document.getElementById("completionPercent").textContent = `Completion: ${pct}%`;
       }
 
-      // Donut scales by width and keeps height auto -> no cut off
       function renderDonut() {
         const container = document.getElementById("donutContainer");
         const total = assignments.length;
