@@ -38,13 +38,17 @@
         color: var(--text);
         display: flex;
         justify-content: center;
+        /* FIX: allow normal page scrolling */
+        overflow-y: auto;
       }
 
       /* App shell */
       .wrapper {
         width: min(1100px, 100%);
-        height: 100dvh; /* FIX: better viewport height handling */
-        min-height: 0; /* FIX: allow grid children to shrink */
+        /* FIX: do NOT lock to viewport height */
+        min-height: 100vh;
+        height: auto;
+
         display: flex;
         flex-direction: column;
         gap: 12px;
@@ -67,14 +71,12 @@
         color: var(--muted);
       }
 
-      /* ===== MAIN LAYOUT (fix fullscreen stretching) ===== */
+      /* ===== MAIN LAYOUT =====
+         FIX: don't force a 1fr "rest of viewport" row.
+         Let content size naturally; only the table scrolls via max-height. */
       .app-content {
-        flex: 1;
-        min-height: 0;
-
-        /* FIX: top row can shrink when viewport is smaller */
         display: grid;
-        grid-template-rows: minmax(200px, 280px) auto 1fr;
+        grid-template-rows: auto auto auto;
         gap: 16px;
       }
 
@@ -83,22 +85,16 @@
         gap: 16px;
       }
 
-      /* TOP WIDGETS: flexible height (no hard lock) */
+      /* TOP WIDGETS */
       .top-widgets {
-        height: auto; /* FIX */
         grid-template-columns: 260px 1fr 1fr;
         align-items: stretch;
-      }
-
-      .top-widgets > * {
-        height: 100%;
       }
 
       /* MIDDLE: form + summary */
       .bottom-widgets {
         grid-template-columns: 1fr 360px;
         align-items: start;
-        align-self: start;
       }
 
       .card {
@@ -113,10 +109,10 @@
         border: 2px solid var(--ink);
         border-radius: 12px;
         padding: 12px;
-        height: 100%;
         display: grid;
         grid-template-rows: auto 1fr;
         gap: 10px;
+        min-height: 200px;
       }
 
       .date-card .label {
@@ -135,6 +131,7 @@
         border-radius: 10px;
         background: #fff3f7;
         letter-spacing: 0.3px;
+        padding: 10px;
       }
 
       /* Chart cards */
@@ -142,11 +139,11 @@
         background: #fff;
         border-radius: 16px;
         padding: 12px;
-        height: 100%;
         border: 1px solid var(--line);
         display: flex;
         flex-direction: column;
         overflow: hidden;
+        min-height: 200px;
       }
 
       .chart-title {
@@ -157,7 +154,6 @@
 
       .chart-body {
         flex: 1;
-        min-height: 0;
         display: grid;
         place-items: center;
         border-top: 1px solid rgba(241, 207, 217, 0.7);
@@ -249,12 +245,11 @@
         margin-top: 8px;
       }
 
-      /* TABLE AREA: only this scrolls */
+      /* TABLE AREA */
       .table-card {
         background: var(--card2);
         border-radius: 16px;
         padding: 14px 16px;
-        min-height: 0; /* keep table scroll working */
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -266,13 +261,13 @@
         font-size: 1.05rem;
       }
 
+      /* FIX: table scrolls within a responsive max height (no fitting errors) */
       .table-scroll {
-        flex: 1;
-        min-height: 0;
         overflow: auto;
         border-radius: 12px;
         background: #fff;
         border: 1px solid var(--line);
+        max-height: clamp(240px, 45vh, 520px);
       }
 
       table {
@@ -307,22 +302,19 @@
         align-items: center;
       }
 
-      /* FIX: status classes now match JS underscore format */
+      /* status class fixes */
       .status_Not_Started {
         background: #ffd6eb;
         color: #c05a7d;
       }
-
       .status_In_Progress {
         background: #ffeab6;
         color: #c77d10;
       }
-
       .status_Complete {
         background: #d7f7d7;
         color: #2d8b3f;
       }
-
       .status_Overdue {
         background: #ffd6d6;
         color: #c12323;
@@ -338,35 +330,19 @@
       @media (max-width: 980px) {
         .wrapper {
           border-radius: 0;
-          height: auto; /* mobile: allow normal flow */
-          min-height: 100vh;
         }
-
-        .app-content {
-          display: flex;
-          flex-direction: column;
-        }
-
         .top-widgets {
           grid-template-columns: 1fr;
-          height: auto;
         }
-
-        .top-widgets > * {
-          height: 240px;
-        }
-
         .bottom-widgets {
           grid-template-columns: 1fr;
         }
-
         th,
         td {
           white-space: normal;
         }
-
         .table-scroll {
-          max-height: 55vh; /* keep table usable on small screens */
+          max-height: 55vh;
         }
       }
     </style>
@@ -402,7 +378,7 @@
           </div>
         </div>
 
-        <!-- MIDDLE: FORM + SUMMARY -->
+        <!-- MIDDLE -->
         <div class="grid bottom-widgets">
           <div class="card">
             <h2 style="margin: 0 0 10px; font-weight: 800">
@@ -461,7 +437,7 @@
           </div>
         </div>
 
-        <!-- BOTTOM: TABLE (scroll only here) -->
+        <!-- TABLE -->
         <div class="table-card">
           <div class="table-title">Assignments</div>
           <div class="table-scroll">
@@ -485,7 +461,7 @@
     </div>
 
     <script>
-      const STORAGE_KEY = "assignmentTracker_local_svg_fixed_v3";
+      const STORAGE_KEY = "assignmentTracker_local_svg_fixed_v4";
       let assignments = [];
 
       function loadFromStorage() {
@@ -537,7 +513,6 @@
         return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
       }
 
-      // FIX: handle any amount of whitespace
       function statusClass(status) {
         return (status || "").trim().replace(/\s+/g, "_");
       }
