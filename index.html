@@ -43,7 +43,8 @@
       /* App shell */
       .wrapper {
         width: min(1100px, 100%);
-        height: 100vh; /* lock to viewport */
+        height: 100dvh; /* FIX: better viewport height handling */
+        min-height: 0; /* FIX: allow grid children to shrink */
         display: flex;
         flex-direction: column;
         gap: 12px;
@@ -71,9 +72,9 @@
         flex: 1;
         min-height: 0;
 
-        /* KEY: fixed top row, auto middle, table gets rest */
+        /* FIX: top row can shrink when viewport is smaller */
         display: grid;
-        grid-template-rows: 280px auto 1fr;
+        grid-template-rows: minmax(200px, 280px) auto 1fr;
         gap: 16px;
       }
 
@@ -82,9 +83,9 @@
         gap: 16px;
       }
 
-      /* TOP WIDGETS: fixed height row */
+      /* TOP WIDGETS: flexible height (no hard lock) */
       .top-widgets {
-        height: 280px;
+        height: auto; /* FIX */
         grid-template-columns: 260px 1fr 1fr;
         align-items: stretch;
       }
@@ -253,7 +254,7 @@
         background: var(--card2);
         border-radius: 16px;
         padding: 14px 16px;
-        min-height: 0;
+        min-height: 0; /* keep table scroll working */
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -306,12 +307,13 @@
         align-items: center;
       }
 
-      .status_Not\ Started {
+      /* FIX: status classes now match JS underscore format */
+      .status_Not_Started {
         background: #ffd6eb;
         color: #c05a7d;
       }
 
-      .status_In\ Progress {
+      .status_In_Progress {
         background: #ffeab6;
         color: #c77d10;
       }
@@ -483,7 +485,7 @@
     </div>
 
     <script>
-      const STORAGE_KEY = "assignmentTracker_local_svg_fixed_v2";
+      const STORAGE_KEY = "assignmentTracker_local_svg_fixed_v3";
       let assignments = [];
 
       function loadFromStorage() {
@@ -535,18 +537,23 @@
         return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
       }
 
+      // FIX: handle any amount of whitespace
       function statusClass(status) {
-        return (status || "").replace(" ", "_");
+        return (status || "").trim().replace(/\s+/g, "_");
       }
 
       document.addEventListener("DOMContentLoaded", () => {
-        document.getElementById("todayCard").textContent = formatDateCard(new Date());
+        document.getElementById("todayCard").textContent = formatDateCard(
+          new Date()
+        );
         assignments = loadFromStorage();
 
-        document.getElementById("assignmentForm").addEventListener("submit", (e) => {
-          e.preventDefault();
-          saveFromForm();
-        });
+        document
+          .getElementById("assignmentForm")
+          .addEventListener("submit", (e) => {
+            e.preventDefault();
+            saveFromForm();
+          });
 
         document.getElementById("clearBtn").addEventListener("click", clearForm);
 
@@ -564,7 +571,9 @@
       function saveFromForm() {
         const id = document.getElementById("assignmentId").value || null;
         const className = document.getElementById("className").value.trim();
-        const assignmentName = document.getElementById("assignmentName").value.trim();
+        const assignmentName = document
+          .getElementById("assignmentName")
+          .value.trim();
         const status = document.getElementById("status").value;
         const dueDate = document.getElementById("dueDate").value || null;
 
@@ -647,7 +656,9 @@
             <td>${index + 1}</td>
             <td>${escapeHtml(a.className)}</td>
             <td>${escapeHtml(a.assignment)}</td>
-            <td><span class="chip status_${statusClass(a.status)}">${escapeHtml(a.status)}</span></td>
+            <td><span class="chip status_${statusClass(a.status)}">${escapeHtml(
+            a.status
+          )}</span></td>
             <td>${escapeHtml(dueStr)}</td>
             <td>${daysLeft === "" ? "" : daysLeft}</td>
             <td></td>
@@ -674,9 +685,12 @@
 
       function updateSummary() {
         const total = assignments.length;
-        const complete = assignments.filter((a) => a.status === "Complete").length;
-        const inProgress = assignments.filter((a) => a.status === "In Progress").length;
-        const notStarted = assignments.filter((a) => a.status === "Not Started").length;
+        const complete = assignments.filter((a) => a.status === "Complete")
+          .length;
+        const inProgress = assignments.filter((a) => a.status === "In Progress")
+          .length;
+        const notStarted = assignments.filter((a) => a.status === "Not Started")
+          .length;
         const overdue = assignments.filter((a) => a.status === "Overdue").length;
 
         document.getElementById("totalAssignments").textContent = total;
@@ -686,13 +700,16 @@
         document.getElementById("overdueCount").textContent = overdue;
 
         const pct = total === 0 ? 0 : Math.round((complete / total) * 100);
-        document.getElementById("completionPercent").textContent = `Completion: ${pct}%`;
+        document.getElementById(
+          "completionPercent"
+        ).textContent = `Completion: ${pct}%`;
       }
 
       function renderDonut() {
         const container = document.getElementById("donutContainer");
         const total = assignments.length;
-        const complete = assignments.filter((a) => a.status === "Complete").length;
+        const complete = assignments.filter((a) => a.status === "Complete")
+          .length;
         const pct = total === 0 ? 0 : Math.round((complete / total) * 100);
 
         const size = 190,
@@ -736,7 +753,10 @@
         const plotW = w - pad.left - pad.right;
         const plotH = h - pad.top - pad.bottom;
         const gap = 10;
-        const barW = Math.max(12, (plotW - gap * (shown.length - 1)) / shown.length);
+        const barW = Math.max(
+          12,
+          (plotW - gap * (shown.length - 1)) / shown.length
+        );
 
         let bars = "";
         for (let i = 0; i < shown.length; i++) {
@@ -744,11 +764,14 @@
           const barH = Math.round((v / maxVal) * plotH);
           const x = pad.left + i * (barW + gap);
           const y = pad.top + (plotH - barH);
-          const lab = shown[i].length > 8 ? shown[i].slice(0, 7) + "…" : shown[i];
+          const lab =
+            shown[i].length > 8 ? shown[i].slice(0, 7) + "…" : shown[i];
 
           bars += `
             <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="#f28cb7" />
-            <text x="${x + barW / 2}" y="${pad.top + plotH + 18}" text-anchor="middle" font-size="11" fill="#4a3944">
+            <text x="${x + barW / 2}" y="${
+            pad.top + plotH + 18
+          }" text-anchor="middle" font-size="11" fill="#4a3944">
               ${escapeHtml(lab)}
             </text>
           `;
@@ -756,7 +779,11 @@
 
         container.innerHTML = `
           <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-            <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${pad.left + plotW}" y2="${pad.top + plotH}" stroke="rgba(0,0,0,0.12)" />
+            <line x1="${pad.left}" y1="${
+          pad.top + plotH
+        }" x2="${pad.left + plotW}" y2="${
+          pad.top + plotH
+        }" stroke="rgba(0,0,0,0.12)" />
             ${bars}
           </svg>
         `;
