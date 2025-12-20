@@ -25,43 +25,56 @@
         box-sizing: border-box;
       }
 
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+
       body {
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
           sans-serif;
         background: var(--bg);
-        margin: 0;
-        padding: 0;
         color: var(--text);
+        display: flex;
+        justify-content: center;
       }
 
+      /* App shell */
       .wrapper {
-        max-width: 1100px;
-        margin: 28px auto;
-        padding: 18px 18px 22px;
-        background: #ffffff;
+        width: min(1100px, 100%);
+        height: 100vh; /* lock to viewport */
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 0 auto;
+        padding: 18px;
+        background: #fff;
         border-radius: 20px;
         box-shadow: var(--shadow);
       }
 
       h1 {
         text-align: center;
-        font-size: 2.25rem;
-        margin: 6px 0 6px;
+        font-size: 2.15rem;
+        margin: 4px 0 0;
       }
 
       .subtitle {
         text-align: center;
-        margin: 0 0 12px;
+        margin: 0 0 6px;
         color: var(--muted);
       }
 
-      /* ===== Dashboard layout: fixed height + scroll table only ===== */
-      .dashboard {
-        height: min(78vh, 760px);
-        display: grid;
-        grid-template-rows: auto 1fr;
-        gap: 16px;
+      /* ===== MAIN LAYOUT (fix fullscreen stretching) ===== */
+      .app-content {
+        flex: 1;
         min-height: 0;
+
+        /* KEY: fixed top row, auto middle, table gets rest */
+        display: grid;
+        grid-template-rows: 280px auto 1fr;
+        gap: 16px;
       }
 
       .grid {
@@ -69,21 +82,22 @@
         gap: 16px;
       }
 
-      /* Top widgets row */
+      /* TOP WIDGETS: fixed height row */
       .top-widgets {
+        height: 280px;
         grid-template-columns: 260px 1fr 1fr;
         align-items: stretch;
       }
 
-      /* Fixed height for top row */
       .top-widgets > * {
-        height: 280px;
+        height: 100%;
       }
 
-      /* Form + summary row */
+      /* MIDDLE: form + summary */
       .bottom-widgets {
         grid-template-columns: 1fr 360px;
         align-items: start;
+        align-self: start;
       }
 
       .card {
@@ -92,7 +106,7 @@
         background: var(--card);
       }
 
-      /* ===== Today card: centered + inner border ===== */
+      /* Today card */
       .date-card {
         background: #fff;
         border: 2px solid var(--ink);
@@ -115,15 +129,14 @@
         justify-content: center;
         text-align: center;
         font-weight: 800;
-        font-size: 1.2rem;
-        padding: 14px 8px;
+        font-size: 1.15rem;
         border: 1px solid var(--ink);
         border-radius: 10px;
         background: #fff3f7;
         letter-spacing: 0.3px;
       }
 
-      /* ===== Chart cards ===== */
+      /* Chart cards */
       .chart-wrap {
         background: #fff;
         border-radius: 16px;
@@ -143,13 +156,14 @@
 
       .chart-body {
         flex: 1;
+        min-height: 0;
         display: grid;
         place-items: center;
         border-top: 1px solid rgba(241, 207, 217, 0.7);
         padding-top: 10px;
       }
 
-      /* ===== Form ===== */
+      /* Form */
       label {
         display: block;
         font-size: 0.85rem;
@@ -195,7 +209,7 @@
       }
 
       .btn-secondary {
-        background: #ffffff;
+        background: #fff;
         color: var(--pink);
         border: 1px solid var(--pink);
       }
@@ -210,7 +224,7 @@
       }
 
       .pill-edit {
-        background: #ffffff;
+        background: #fff;
         border: 1px solid var(--pink);
         color: var(--pink);
       }
@@ -220,7 +234,7 @@
         color: white;
       }
 
-      /* ===== Summary ===== */
+      /* Summary */
       .stat-row {
         margin-top: 8px;
         display: flex;
@@ -234,28 +248,30 @@
         margin-top: 8px;
       }
 
-      /* ===== Table (scroll only here) ===== */
+      /* TABLE AREA: only this scrolls */
       .table-card {
-        padding: 14px 16px;
-        border-radius: 16px;
         background: var(--card2);
+        border-radius: 16px;
+        padding: 14px 16px;
+        min-height: 0;
         display: flex;
         flex-direction: column;
-        min-height: 0;
+        gap: 10px;
       }
 
       .table-title {
-        margin: 0 0 10px;
+        margin: 0;
         font-weight: 800;
         font-size: 1.05rem;
       }
 
       .table-scroll {
+        flex: 1;
+        min-height: 0;
         overflow: auto;
         border-radius: 12px;
         background: #fff;
         border: 1px solid var(--line);
-        min-height: 0;
       }
 
       table {
@@ -294,20 +310,22 @@
         background: #ffd6eb;
         color: #c05a7d;
       }
+
       .status_In\ Progress {
         background: #ffeab6;
         color: #c77d10;
       }
+
       .status_Complete {
         background: #d7f7d7;
         color: #2d8b3f;
       }
+
       .status_Overdue {
         background: #ffd6d6;
         color: #c12323;
       }
 
-      /* SVG helpers */
       .svg-wrap {
         width: 100%;
         height: 100%;
@@ -315,23 +333,38 @@
         place-items: center;
       }
 
-      /* Responsive */
       @media (max-width: 980px) {
-        .dashboard {
-          height: auto;
+        .wrapper {
+          border-radius: 0;
+          height: auto; /* mobile: allow normal flow */
+          min-height: 100vh;
         }
+
+        .app-content {
+          display: flex;
+          flex-direction: column;
+        }
+
         .top-widgets {
           grid-template-columns: 1fr;
+          height: auto;
         }
+
         .top-widgets > * {
-          height: 260px;
+          height: 240px;
         }
+
         .bottom-widgets {
           grid-template-columns: 1fr;
         }
+
         th,
         td {
           white-space: normal;
+        }
+
+        .table-scroll {
+          max-height: 55vh; /* keep table usable on small screens */
         }
       }
     </style>
@@ -339,11 +372,13 @@
 
   <body>
     <div class="wrapper">
-      <h1>Assignment Tracker</h1>
-      <div class="subtitle">Saved locally in your browser (localStorage) ✨</div>
+      <div>
+        <h1>Assignment Tracker</h1>
+        <div class="subtitle">Saved locally in your browser (localStorage) ✨</div>
+      </div>
 
-      <div class="dashboard">
-        <!-- TOP: Date + Donut + Classes -->
+      <div class="app-content">
+        <!-- TOP -->
         <div class="grid top-widgets">
           <div class="date-card">
             <div class="label">Today's Date</div>
@@ -365,99 +400,91 @@
           </div>
         </div>
 
-        <!-- Bottom: form+summary + table (table scrolls) -->
-        <div class="grid" style="grid-template-rows: auto 1fr; min-height: 0">
-          <div class="grid bottom-widgets">
-            <div class="card">
-              <h2 style="margin: 0 0 10px; font-weight: 800">
-                Add / Edit Assignment
-              </h2>
-              <form id="assignmentForm">
-                <input type="hidden" id="assignmentId" />
+        <!-- MIDDLE: FORM + SUMMARY -->
+        <div class="grid bottom-widgets">
+          <div class="card">
+            <h2 style="margin: 0 0 10px; font-weight: 800">
+              Add / Edit Assignment
+            </h2>
+            <form id="assignmentForm">
+              <input type="hidden" id="assignmentId" />
 
-                <label for="className">Class</label>
-                <input id="className" required placeholder="e.g. Math" />
+              <label for="className">Class</label>
+              <input id="className" required placeholder="e.g. Math" />
 
-                <label for="assignmentName">Assignment</label>
-                <input id="assignmentName" required placeholder="e.g. Homework 3" />
+              <label for="assignmentName">Assignment</label>
+              <input id="assignmentName" required placeholder="e.g. Homework 3" />
 
-                <label for="status">Status</label>
-                <select id="status">
-                  <option value="">Select…</option>
-                  <option>Not Started</option>
-                  <option>In Progress</option>
-                  <option>Complete</option>
-                  <option>Overdue</option>
-                </select>
+              <label for="status">Status</label>
+              <select id="status">
+                <option value="">Select…</option>
+                <option>Not Started</option>
+                <option>In Progress</option>
+                <option>Complete</option>
+                <option>Overdue</option>
+              </select>
 
-                <label for="dueDate">Due Date</label>
-                <input id="dueDate" type="date" />
+              <label for="dueDate">Due Date</label>
+              <input id="dueDate" type="date" />
 
-                <div class="btn-row">
-                  <button type="submit" class="btn-primary">Save</button>
-                  <button type="button" class="btn-secondary" id="clearBtn">
-                    Clear
-                  </button>
-                </div>
-
-                <div class="small">
-                  Data saves to this browser/device. Clearing site data removes it.
-                </div>
-              </form>
-            </div>
-
-            <div class="card">
-              <h2 style="margin: 0 0 10px; font-weight: 800">Summary</h2>
-              <div class="stat-row">
-                <span>Total Assignments</span>
-                <span id="totalAssignments">0</span>
+              <div class="btn-row">
+                <button type="submit" class="btn-primary">Save</button>
+                <button type="button" class="btn-secondary" id="clearBtn">
+                  Clear
+                </button>
               </div>
-              <div class="stat-row">
-                <span>Complete</span>
-                <span id="completeCount">0</span>
-              </div>
-              <div class="stat-row">
-                <span>In Progress</span>
-                <span id="inProgressCount">0</span>
-              </div>
-              <div class="stat-row">
-                <span>Not Started</span>
-                <span id="notStartedCount">0</span>
-              </div>
-              <div class="stat-row">
-                <span>Overdue</span>
-                <span id="overdueCount">0</span>
-              </div>
-              <div class="small" id="completionPercent"></div>
-            </div>
+
+              <div class="small">Data saves to this browser/device.</div>
+            </form>
           </div>
 
-          <div class="table-card">
-            <div class="table-title">Assignments</div>
-            <div class="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th style="width: 44px">#</th>
-                    <th>Class</th>
-                    <th>Assignment</th>
-                    <th style="width: 140px">Status</th>
-                    <th style="width: 130px">Due Date</th>
-                    <th style="width: 90px">Days Left</th>
-                    <th style="width: 160px">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="assignmentTableBody"></tbody>
-              </table>
+          <div class="card">
+            <h2 style="margin: 0 0 10px; font-weight: 800">Summary</h2>
+            <div class="stat-row">
+              <span>Total</span><span id="totalAssignments">0</span>
             </div>
+            <div class="stat-row">
+              <span>Complete</span><span id="completeCount">0</span>
+            </div>
+            <div class="stat-row">
+              <span>In Progress</span><span id="inProgressCount">0</span>
+            </div>
+            <div class="stat-row">
+              <span>Not Started</span><span id="notStartedCount">0</span>
+            </div>
+            <div class="stat-row">
+              <span>Overdue</span><span id="overdueCount">0</span>
+            </div>
+            <div class="small" id="completionPercent"></div>
+          </div>
+        </div>
+
+        <!-- BOTTOM: TABLE (scroll only here) -->
+        <div class="table-card">
+          <div class="table-title">Assignments</div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 44px">#</th>
+                  <th>Class</th>
+                  <th>Assignment</th>
+                  <th style="width: 140px">Status</th>
+                  <th style="width: 130px">Due Date</th>
+                  <th style="width: 90px">Days Left</th>
+                  <th style="width: 160px">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="assignmentTableBody"></tbody>
+            </table>
           </div>
         </div>
       </div>
     </div>
 
     <script>
-      // ===== localStorage =====
-      const STORAGE_KEY = "assignmentTracker_local_svg_v1";
+      const STORAGE_KEY = "assignmentTracker_local_svg_fixed_v2";
+      let assignments = [];
 
       function loadFromStorage() {
         try {
@@ -512,9 +539,6 @@
         return (status || "").replace(" ", "_");
       }
 
-      // ===== state =====
-      let assignments = [];
-
       document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("todayCard").textContent = formatDateCard(new Date());
         assignments = loadFromStorage();
@@ -529,7 +553,6 @@
         renderAll();
       });
 
-      // ===== CRUD =====
       function clearForm() {
         document.getElementById("assignmentId").value = "";
         document.getElementById("className").value = "";
@@ -553,7 +576,13 @@
         if (id) {
           const idx = assignments.findIndex((a) => a.id === id);
           if (idx !== -1) {
-            assignments[idx] = { ...assignments[idx], className, assignment: assignmentName, status, dueDate };
+            assignments[idx] = {
+              ...assignments[idx],
+              className,
+              assignment: assignmentName,
+              status,
+              dueDate,
+            };
           }
         } else {
           assignments.push({
@@ -590,7 +619,6 @@
         renderAll();
       }
 
-      // ===== render =====
       function renderAll() {
         renderTable();
         updateSummary();
@@ -609,7 +637,9 @@
         });
 
         sorted.forEach((a, index) => {
-          const dueStr = a.dueDate ? new Date(a.dueDate + "T00:00:00").toLocaleDateString() : "";
+          const dueStr = a.dueDate
+            ? new Date(a.dueDate + "T00:00:00").toLocaleDateString()
+            : "";
           const daysLeft = computeDaysLeft(a.dueDate);
 
           const tr = document.createElement("tr");
@@ -659,102 +689,74 @@
         document.getElementById("completionPercent").textContent = `Completion: ${pct}%`;
       }
 
-      // ===== SVG Donut (no libraries) =====
       function renderDonut() {
         const container = document.getElementById("donutContainer");
-
         const total = assignments.length;
         const complete = assignments.filter((a) => a.status === "Complete").length;
         const pct = total === 0 ? 0 : Math.round((complete / total) * 100);
 
-        const size = 210;
-        const stroke = 18;
+        const size = 190,
+          stroke = 16;
         const r = (size - stroke) / 2;
         const c = 2 * Math.PI * r;
-
         const progress = (pct / 100) * c;
 
         container.innerHTML = `
           <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-            <circle cx="${size / 2}" cy="${size / 2}" r="${r}"
-              fill="none" stroke="${getComputedStyle(document.documentElement).getPropertyValue("--pink2").trim()}"
-              stroke-width="${stroke}" />
-            <circle cx="${size / 2}" cy="${size / 2}" r="${r}"
-              fill="none" stroke="${getComputedStyle(document.documentElement).getPropertyValue("--pink").trim()}"
-              stroke-width="${stroke}"
-              stroke-linecap="round"
-              stroke-dasharray="${progress} ${c - progress}"
+            <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#f7d3df" stroke-width="${stroke}" />
+            <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#f28cb7" stroke-width="${stroke}"
+              stroke-linecap="round" stroke-dasharray="${progress} ${c - progress}"
               transform="rotate(-90 ${size / 2} ${size / 2})" />
             <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle"
-              font-size="26" font-weight="800" fill="${getComputedStyle(document.documentElement).getPropertyValue("--text").trim()}">
-              ${pct}%
-            </text>
+              font-size="24" font-weight="800" fill="#4a3944">${pct}%</text>
           </svg>
         `;
       }
 
-      // ===== SVG Bar Chart (Classes) =====
       function renderClassBars() {
         const container = document.getElementById("classBarContainer");
-
-        // count per class
         const counts = {};
         for (const a of assignments) {
           const k = (a.className || "Unlabeled").trim() || "Unlabeled";
           counts[k] = (counts[k] || 0) + 1;
         }
-
         const labels = Object.keys(counts).sort((a, b) => a.localeCompare(b));
-
-        // show up to 8 like a dashboard; rest still counted but not shown
         const shown = labels.slice(0, 8);
         const values = shown.map((k) => counts[k]);
         const maxVal = Math.max(1, ...values);
 
-        const w = 320;
-        const h = 220;
-        const padding = { top: 10, right: 12, bottom: 34, left: 26 };
-        const plotW = w - padding.left - padding.right;
-        const plotH = h - padding.top - padding.bottom;
-
-        const barCount = Math.max(1, shown.length);
-        const gap = 10;
-        const barW = Math.max(12, (plotW - gap * (barCount - 1)) / barCount);
-
-        const pink = getComputedStyle(document.documentElement).getPropertyValue("--pink").trim();
-        const axis = "rgba(0,0,0,0.12)";
-
-        let bars = "";
-        for (let i = 0; i < shown.length; i++) {
-          const v = values[i];
-          const barH = Math.round((v / maxVal) * plotH);
-          const x = padding.left + i * (barW + gap);
-          const y = padding.top + (plotH - barH);
-
-          // label under bar (truncate)
-          const lab = shown[i].length > 8 ? shown[i].slice(0, 7) + "…" : shown[i];
-
-          bars += `
-            <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="${pink}" />
-            <text x="${x + barW / 2}" y="${padding.top + plotH + 18}" text-anchor="middle"
-              font-size="11" fill="#4a3944">${escapeHtml(lab)}</text>
-          `;
-        }
-
-        // y-axis grid line
-        const grid = `
-          <line x1="${padding.left}" y1="${padding.top + plotH}" x2="${padding.left + plotW}" y2="${padding.top + plotH}" stroke="${axis}" />
-        `;
-
-        // show "No data" message if empty
         if (shown.length === 0) {
           container.innerHTML = `<div style="color:#aa7b8d;font-weight:700;">No class data yet</div>`;
           return;
         }
 
+        const w = 320,
+          h = 210;
+        const pad = { top: 10, right: 12, bottom: 34, left: 26 };
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+        const gap = 10;
+        const barW = Math.max(12, (plotW - gap * (shown.length - 1)) / shown.length);
+
+        let bars = "";
+        for (let i = 0; i < shown.length; i++) {
+          const v = values[i];
+          const barH = Math.round((v / maxVal) * plotH);
+          const x = pad.left + i * (barW + gap);
+          const y = pad.top + (plotH - barH);
+          const lab = shown[i].length > 8 ? shown[i].slice(0, 7) + "…" : shown[i];
+
+          bars += `
+            <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="#f28cb7" />
+            <text x="${x + barW / 2}" y="${pad.top + plotH + 18}" text-anchor="middle" font-size="11" fill="#4a3944">
+              ${escapeHtml(lab)}
+            </text>
+          `;
+        }
+
         container.innerHTML = `
           <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-            ${grid}
+            <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${pad.left + plotW}" y2="${pad.top + plotH}" stroke="rgba(0,0,0,0.12)" />
             ${bars}
           </svg>
         `;
