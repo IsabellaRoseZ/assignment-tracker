@@ -22,30 +22,34 @@
       }
 
       * { box-sizing: border-box; }
-      html, body { height: 100%; margin: 0; }
 
-      /* Dashboard mode: page does not scroll; only the table does */
+      html, body {
+        height: 100%;
+        margin: 0;
+      }
+
       body {
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         background: var(--bg);
         color: var(--text);
-        overflow: hidden; /* KEY */
+        overflow: hidden; /* KEY: prevent page scrolling */
         display: flex;
         justify-content: center;
       }
 
       .wrapper {
         width: min(1100px, 100%);
-        height: 100vh;            /* KEY */
-        max-height: 100vh;        /* KEY */
-        padding: 16px;
-        background: #fff;
-        border-radius: 20px;
-        box-shadow: var(--shadow);
+        height: 100vh;               /* KEY: lock to viewport */
+        max-height: 100vh;
         display: flex;
         flex-direction: column;
         gap: 12px;
-        overflow: hidden;         /* KEY */
+        margin: 0 auto;
+        padding: 16px 16px 14px;
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        overflow: hidden;            /* KEY: clip anything trying to expand */
       }
 
       h1 {
@@ -60,43 +64,45 @@
         color: var(--muted);
       }
 
-      /* ✅ FIX: table ALWAYS gets space (and fits on screen) */
-      .app-content{
+      /* MAIN LAYOUT (fixed heights so nothing can push table away) */
+      .app-content {
         flex: 1;
         min-height: 0;
         display: grid;
-        grid-template-rows:
-          clamp(150px, 18vh, 190px)     /* TOP */
-          clamp(140px, 18vh, 180px)     /* MIDDLE */
-          minmax(320px, 1fr);           /* BOTTOM (Assignments) */
+
+        /* KEY: top fixed, middle fixed-ish, bottom takes rest */
+        grid-template-rows: 270px 260px 1fr;
         gap: 14px;
       }
 
-      .grid { display: grid; gap: 14px; min-height: 0; }
+      .grid { display: grid; gap: 14px; }
 
       /* TOP */
       .top-widgets {
         grid-template-columns: 260px 1fr 1fr;
         align-items: stretch;
-        min-height: 0;
+        height: 270px;
+        min-height: 270px;
       }
+      .top-widgets > * { height: 100%; }
 
-      /* MIDDLE */
+      /* MIDDLE (hard cap) */
       .bottom-widgets {
         grid-template-columns: 1fr 360px;
+        height: 260px;
+        min-height: 260px;
+        max-height: 260px;
         align-items: stretch;
-        min-height: 0;
       }
 
       .card {
-        background: var(--card);
+        padding: 14px 16px;
         border-radius: 16px;
-        padding: 12px 14px;
-        overflow: hidden;  /* prevents growth */
-        min-height: 0;
+        background: var(--card);
+        overflow: hidden; /* KEY: prevent the card itself from growing */
       }
 
-      /* internal scroll if content too tall */
+      /* internal scroll area inside fixed-height middle cards */
       .card-scroll {
         height: 100%;
         overflow: auto;
@@ -109,18 +115,22 @@
         border: 2px solid var(--ink);
         border-radius: 12px;
         padding: 12px;
+        height: 100%;
         display: grid;
         grid-template-rows: auto 1fr;
         gap: 10px;
-        min-height: 0;
       }
-
-      .date-card .label { font-weight: 800; font-size: 1rem; }
-      .date-card .value {
-        display: grid;
-        place-items: center;
+      .date-card .label {
         font-weight: 800;
-        font-size: 1.05rem;
+        font-size: 1rem;
+      }
+      .date-card .value {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-weight: 800;
+        font-size: 1.15rem;
         border: 1px solid var(--ink);
         border-radius: 10px;
         background: #fff3f7;
@@ -131,46 +141,53 @@
       .chart-wrap {
         background: #fff;
         border-radius: 16px;
-        padding: 10px 12px;
+        padding: 12px;
+        height: 100%;
         border: 1px solid var(--line);
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        min-height: 0;
       }
-
       .chart-title {
         font-weight: 800;
         margin: 2px 0 8px;
         font-size: 0.95rem;
       }
-
       .chart-body {
         flex: 1;
         min-height: 0;
         display: grid;
         place-items: center;
         border-top: 1px solid rgba(241, 207, 217, 0.7);
-        padding-top: 8px;
+        padding-top: 10px;
         overflow: hidden;
       }
 
-      /* ✅ FIX: donut never crops; size by width, height auto */
-      #donutContainer svg {
-        width: min(180px, 100%);
-        height: auto;
-        display: block;
-      }
-
-      /* bar chart fills available area */
-      #classBarContainer svg {
+      /* Make SVG charts responsive and NEVER overflow */
+      .svg-wrap {
         width: 100%;
         height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      .svg-wrap svg {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
         display: block;
       }
 
       /* Form */
-      label { display: block; font-size: 0.85rem; margin-top: 10px; margin-bottom: 4px; }
+      label {
+        display: block;
+        font-size: 0.85rem;
+        margin-top: 10px;
+        margin-bottom: 4px;
+      }
       input, select {
         width: 100%;
         padding: 9px 10px;
@@ -180,8 +197,17 @@
         font-size: 0.95rem;
         background: #fff;
       }
+      input:focus, select:focus {
+        border-color: #e78dac;
+        box-shadow: 0 0 0 2px rgba(231, 141, 172, 0.18);
+      }
 
-      .btn-row { margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap; }
+      .btn-row {
+        margin-top: 12px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
       button {
         border: none;
         border-radius: 999px;
@@ -189,7 +215,6 @@
         font-size: 0.95rem;
         cursor: pointer;
       }
-
       .btn-primary { background: var(--pink); color: #fff; }
       .btn-secondary { background: #fff; color: var(--pink); border: 1px solid var(--pink); }
 
@@ -205,26 +230,38 @@
       .pill-edit { background: #fff; border: 1px solid var(--pink); color: var(--pink); }
       .pill-delete { background: var(--danger); color: #fff; }
 
-      .stat-row { margin-top: 8px; display: flex; justify-content: space-between; font-size: 0.92rem; }
-      .small { font-size: 0.85rem; color: #9a7b8f; margin-top: 8px; }
+      .stat-row {
+        margin-top: 8px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.92rem;
+      }
 
-      /* ✅ BOTTOM: Assignments table always visible + scrolls */
+      .small {
+        font-size: 0.85rem;
+        color: #9a7b8f;
+        margin-top: 8px;
+      }
+
+      /* TABLE AREA (ONLY this scrolls vertically if needed) */
       .table-card {
         background: var(--card2);
         border-radius: 16px;
-        padding: 12px 14px;
-        min-height: 0;                 /* KEY */
+        padding: 14px 16px;
+        min-height: 0;
         display: flex;
         flex-direction: column;
         gap: 10px;
       }
-
-      .table-title { margin: 0; font-weight: 800; font-size: 1.05rem; }
-
+      .table-title {
+        margin: 0;
+        font-weight: 800;
+        font-size: 1.05rem;
+      }
       .table-scroll {
         flex: 1;
-        min-height: 0;                 /* KEY */
-        overflow: auto;                /* KEY: only area that scrolls */
+        min-height: 0;
+        overflow: auto; /* KEY: scrolling happens here */
         border-radius: 12px;
         background: #fff;
         border: 1px solid var(--line);
@@ -236,7 +273,6 @@
         font-size: 0.95rem;
         background: #fff;
       }
-
       th, td {
         padding: 10px 10px;
         text-align: left;
@@ -244,12 +280,12 @@
         vertical-align: middle;
         white-space: nowrap;
       }
-
       thead th {
         position: sticky;
         top: 0;
         z-index: 2;
         background: var(--header);
+        border-bottom: 1px solid var(--line);
       }
 
       .chip {
@@ -264,13 +300,19 @@
       .status_Complete { background: #d7f7d7; color: #2d8b3f; }
       .status_Overdue { background: #ffd6d6; color: #c12323; }
 
-      /* Mobile: allow page scroll (dashboard layout is too tight) */
+      /* Responsive */
       @media (max-width: 980px) {
         body { overflow: auto; }
-        .wrapper { height: auto; min-height: 100vh; overflow: visible; border-radius: 0; }
+        .wrapper {
+          border-radius: 0;
+          height: auto;
+          min-height: 100vh;
+          overflow: visible;
+        }
         .app-content { display: flex; flex-direction: column; }
-        .top-widgets { grid-template-columns: 1fr; }
-        .bottom-widgets { grid-template-columns: 1fr; }
+        .top-widgets { grid-template-columns: 1fr; height: auto; min-height: 0; }
+        .top-widgets > * { height: 240px; }
+        .bottom-widgets { grid-template-columns: 1fr; height: auto; max-height: none; }
         th, td { white-space: normal; }
         .table-scroll { max-height: 55vh; }
       }
@@ -294,12 +336,16 @@
 
           <div class="chart-wrap">
             <div class="chart-title">Completion</div>
-            <div class="chart-body" id="donutContainer"></div>
+            <div class="chart-body">
+              <div class="svg-wrap" id="donutContainer"></div>
+            </div>
           </div>
 
           <div class="chart-wrap">
             <div class="chart-title">Classes</div>
-            <div class="chart-body" id="classBarContainer"></div>
+            <div class="chart-body">
+              <div class="svg-wrap" id="classBarContainer"></div>
+            </div>
           </div>
         </div>
 
@@ -376,7 +422,7 @@
     </div>
 
     <script>
-      const STORAGE_KEY = "assignmentTracker_local_fixed_dashboard_v1";
+      const STORAGE_KEY = "assignmentTracker_local_final_no_overflow_v1";
       let assignments = [];
 
       function loadFromStorage() {
@@ -439,11 +485,6 @@
         document.getElementById("clearBtn").addEventListener("click", clearForm);
 
         renderAll();
-
-        window.addEventListener("resize", () => {
-          renderDonut();
-          renderClassBars();
-        });
       });
 
       function clearForm() {
@@ -530,7 +571,6 @@
           `;
 
           const actionsTd = tr.querySelector("td:last-child");
-
           const editBtn = document.createElement("button");
           editBtn.className = "pill-btn pill-edit";
           editBtn.textContent = "Edit";
@@ -543,7 +583,6 @@
 
           actionsTd.appendChild(editBtn);
           actionsTd.appendChild(delBtn);
-
           tbody.appendChild(tr);
         });
       }
@@ -571,14 +610,13 @@
         const complete = assignments.filter((a) => a.status === "Complete").length;
         const pct = total === 0 ? 0 : Math.round((complete / total) * 100);
 
-        const size = 200;
-        const stroke = 16;
+        const size = 190, stroke = 16;
         const r = (size - stroke) / 2;
         const c = 2 * Math.PI * r;
         const progress = (pct / 100) * c;
 
         container.innerHTML = `
-          <svg viewBox="0 0 ${size} ${size}" preserveAspectRatio="xMidYMid meet">
+          <svg viewBox="0 0 ${size} ${size}" aria-label="Completion donut">
             <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#f7d3df" stroke-width="${stroke}" />
             <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#f28cb7" stroke-width="${stroke}"
               stroke-linecap="round" stroke-dasharray="${progress} ${c - progress}"
@@ -589,6 +627,7 @@
         `;
       }
 
+      /* prettier bar chart: gridlines + values + responsive SVG */
       function renderClassBars() {
         const container = document.getElementById("classBarContainer");
 
@@ -616,6 +655,7 @@
         const gap = 14;
         const barW = Math.max(18, (plotW - gap * (shown.length - 1)) / shown.length);
 
+        // gridlines (0..maxVal)
         const ticks = Math.min(5, maxVal);
         let grid = "";
         for (let i = 0; i <= ticks; i++) {
@@ -643,7 +683,7 @@
         }
 
         container.innerHTML = `
-          <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+          <svg viewBox="0 0 ${W} ${H}" aria-label="Assignments by class bar chart" preserveAspectRatio="xMidYMid meet">
             ${grid}
             <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${pad.left + plotW}" y2="${pad.top + plotH}" stroke="rgba(0,0,0,0.18)" />
             ${bars}
