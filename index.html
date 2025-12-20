@@ -31,28 +31,27 @@
         margin: 0;
       }
 
+      /* ✅ FIX: use normal page flow (no flex on body) */
       body {
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
           sans-serif;
         background: var(--bg);
         color: var(--text);
-        display: flex;
-        justify-content: center;
-        overflow-y: auto;
+        overflow-x: hidden;
       }
 
+      /* ✅ FIX: wrapper grows with content and stays white behind everything */
       .wrapper {
         width: min(1100px, 100%);
-        min-height: 100vh;
-        height: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        margin: 0 auto;
+        margin: 18px auto;          /* centers on page */
         padding: 18px;
+        padding-bottom: 28px;       /* a little extra breathing room */
         background: #fff;
         border-radius: 20px;
         box-shadow: var(--shadow);
+
+        min-height: calc(100vh - 36px); /* viewport minus top/bottom margin */
+        height: auto;                   /* IMPORTANT */
       }
 
       h1 {
@@ -83,20 +82,18 @@
         align-items: stretch;
       }
 
-      /* FIX: make Summary stretch to match the form height */
       .bottom-widgets {
         grid-template-columns: 1fr 360px;
-        align-items: stretch; /* was start */
+        align-items: stretch;
       }
 
       .card {
         padding: 14px 16px;
         border-radius: 16px;
         background: var(--card);
-        height: 100%; /* key for equal-height columns */
+        height: 100%;
       }
 
-      /* Today */
       .date-card {
         background: #fff;
         border: 2px solid var(--ink);
@@ -127,7 +124,6 @@
         padding: 10px;
       }
 
-      /* Charts */
       .chart-wrap {
         background: #fff;
         border-radius: 16px;
@@ -153,7 +149,6 @@
         padding-top: 10px;
       }
 
-      /* Form */
       label {
         display: block;
         font-size: 0.85rem;
@@ -224,7 +219,6 @@
         color: white;
       }
 
-      /* Summary */
       .stat-row {
         margin-top: 8px;
         display: flex;
@@ -238,7 +232,6 @@
         margin-top: 8px;
       }
 
-      /* Assignments section */
       .table-card {
         background: var(--card2);
         border-radius: 16px;
@@ -347,7 +340,6 @@
         place-items: center;
       }
 
-      /* NEW: card view (individual assignments) */
       .cards-wrap {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -418,6 +410,8 @@
       @media (max-width: 980px) {
         .wrapper {
           border-radius: 0;
+          margin: 0;
+          min-height: 100vh;
         }
         .top-widgets {
           grid-template-columns: 1fr;
@@ -507,7 +501,7 @@
             </form>
           </div>
 
-          <div class="card" id="summaryCard">
+          <div class="card">
             <h2 style="margin: 0 0 10px; font-weight: 800">Summary</h2>
             <div class="stat-row">
               <span>Total</span><span id="totalAssignments">0</span>
@@ -525,10 +519,6 @@
               <span>Overdue</span><span id="overdueCount">0</span>
             </div>
             <div class="small" id="completionPercent"></div>
-
-            <div class="small" style="margin-top: 14px; font-weight: 800">
-              Tip: Switch to “Cards” to see assignments individually ✨
-            </div>
           </div>
         </div>
 
@@ -538,26 +528,15 @@
             <div class="table-title">Assignments</div>
 
             <div class="view-toggle">
-              <button
-                class="toggle-btn active"
-                id="viewTableBtn"
-                type="button"
-                aria-pressed="true"
-              >
+              <button class="toggle-btn active" id="viewTableBtn" type="button">
                 Table
               </button>
-              <button
-                class="toggle-btn"
-                id="viewCardsBtn"
-                type="button"
-                aria-pressed="false"
-              >
+              <button class="toggle-btn" id="viewCardsBtn" type="button">
                 Cards
               </button>
             </div>
           </div>
 
-          <!-- TABLE VIEW -->
           <div class="table-scroll" id="tableView">
             <table>
               <thead>
@@ -575,7 +554,6 @@
             </table>
           </div>
 
-          <!-- CARDS VIEW -->
           <div id="cardsView" style="display: none">
             <div class="cards-wrap" id="assignmentCards"></div>
           </div>
@@ -584,9 +562,9 @@
     </div>
 
     <script>
-      const STORAGE_KEY = "assignmentTracker_local_svg_fixed_v5";
+      const STORAGE_KEY = "assignmentTracker_local_svg_fixed_v6";
       let assignments = [];
-      let currentView = "table"; // "table" | "cards"
+      let currentView = "table";
 
       function loadFromStorage() {
         try {
@@ -643,46 +621,35 @@
 
       function setView(view) {
         currentView = view;
-
-        const tableBtn = document.getElementById("viewTableBtn");
-        const cardsBtn = document.getElementById("viewCardsBtn");
-        const tableView = document.getElementById("tableView");
-        const cardsView = document.getElementById("cardsView");
-
         const isTable = view === "table";
 
-        tableBtn.classList.toggle("active", isTable);
-        cardsBtn.classList.toggle("active", !isTable);
+        document.getElementById("viewTableBtn").classList.toggle("active", isTable);
+        document.getElementById("viewCardsBtn").classList.toggle("active", !isTable);
 
-        tableBtn.setAttribute("aria-pressed", String(isTable));
-        cardsBtn.setAttribute("aria-pressed", String(!isTable));
+        document.getElementById("tableView").style.display = isTable ? "block" : "none";
+        document.getElementById("cardsView").style.display = isTable ? "none" : "block";
+      }
 
-        tableView.style.display = isTable ? "block" : "none";
-        cardsView.style.display = isTable ? "none" : "block";
+      function getSortedAssignments() {
+        return [...assignments].sort((a, b) => {
+          const ca = (a.className || "").localeCompare(b.className || "");
+          if (ca !== 0) return ca;
+          return (a.assignment || "").localeCompare(b.assignment || "");
+        });
       }
 
       document.addEventListener("DOMContentLoaded", () => {
-        document.getElementById("todayCard").textContent = formatDateCard(
-          new Date()
-        );
-
+        document.getElementById("todayCard").textContent = formatDateCard(new Date());
         assignments = loadFromStorage();
 
-        document
-          .getElementById("assignmentForm")
-          .addEventListener("submit", (e) => {
-            e.preventDefault();
-            saveFromForm();
-          });
+        document.getElementById("assignmentForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          saveFromForm();
+        });
 
         document.getElementById("clearBtn").addEventListener("click", clearForm);
-
-        document
-          .getElementById("viewTableBtn")
-          .addEventListener("click", () => setView("table"));
-        document
-          .getElementById("viewCardsBtn")
-          .addEventListener("click", () => setView("cards"));
+        document.getElementById("viewTableBtn").addEventListener("click", () => setView("table"));
+        document.getElementById("viewCardsBtn").addEventListener("click", () => setView("cards"));
 
         renderAll();
         setView("table");
@@ -699,9 +666,7 @@
       function saveFromForm() {
         const id = document.getElementById("assignmentId").value || null;
         const className = document.getElementById("className").value.trim();
-        const assignmentName = document
-          .getElementById("assignmentName")
-          .value.trim();
+        const assignmentName = document.getElementById("assignmentName").value.trim();
         const status = document.getElementById("status").value;
         const dueDate = document.getElementById("dueDate").value || null;
 
@@ -713,22 +678,10 @@
         if (id) {
           const idx = assignments.findIndex((a) => a.id === id);
           if (idx !== -1) {
-            assignments[idx] = {
-              ...assignments[idx],
-              className,
-              assignment: assignmentName,
-              status,
-              dueDate,
-            };
+            assignments[idx] = { ...assignments[idx], className, assignment: assignmentName, status, dueDate };
           }
         } else {
-          assignments.push({
-            id: generateId(),
-            className,
-            assignment: assignmentName,
-            status,
-            dueDate,
-          });
+          assignments.push({ id: generateId(), className, assignment: assignmentName, status, dueDate });
         }
 
         saveToStorage(assignments);
@@ -764,20 +717,11 @@
         renderClassBars();
       }
 
-      function getSortedAssignments() {
-        return [...assignments].sort((a, b) => {
-          const ca = (a.className || "").localeCompare(b.className || "");
-          if (ca !== 0) return ca;
-          return (a.assignment || "").localeCompare(b.assignment || "");
-        });
-      }
-
       function renderTable() {
         const tbody = document.getElementById("assignmentTableBody");
         tbody.innerHTML = "";
 
         const sorted = getSortedAssignments();
-
         if (sorted.length === 0) {
           const tr = document.createElement("tr");
           tr.innerHTML = `<td colspan="7" style="padding:14px;color:#aa7b8d;font-weight:800;">No assignments yet — add one above ✨</td>`;
@@ -786,9 +730,7 @@
         }
 
         sorted.forEach((a, index) => {
-          const dueStr = a.dueDate
-            ? new Date(a.dueDate + "T00:00:00").toLocaleDateString()
-            : "";
+          const dueStr = a.dueDate ? new Date(a.dueDate + "T00:00:00").toLocaleDateString() : "";
           const daysLeft = computeDaysLeft(a.dueDate);
 
           const tr = document.createElement("tr");
@@ -796,9 +738,7 @@
             <td>${index + 1}</td>
             <td>${escapeHtml(a.className)}</td>
             <td>${escapeHtml(a.assignment)}</td>
-            <td><span class="chip status_${statusClass(a.status)}">${escapeHtml(
-            a.status || ""
-          )}</span></td>
+            <td><span class="chip status_${statusClass(a.status)}">${escapeHtml(a.status || "")}</span></td>
             <td>${escapeHtml(dueStr)}</td>
             <td>${daysLeft === "" ? "" : daysLeft}</td>
             <td></td>
@@ -828,23 +768,18 @@
         wrap.innerHTML = "";
 
         const sorted = getSortedAssignments();
-
         if (sorted.length === 0) {
           wrap.innerHTML = `<div class="empty-state">No assignments yet — add one above ✨</div>`;
           return;
         }
 
         sorted.forEach((a) => {
-          const dueStr = a.dueDate
-            ? new Date(a.dueDate + "T00:00:00").toLocaleDateString()
-            : "—";
+          const dueStr = a.dueDate ? new Date(a.dueDate + "T00:00:00").toLocaleDateString() : "—";
           const daysLeft = computeDaysLeft(a.dueDate);
-          const daysText =
-            daysLeft === "" ? "—" : daysLeft < 0 ? `${daysLeft} (late)` : daysLeft;
+          const daysText = daysLeft === "" ? "—" : daysLeft < 0 ? `${daysLeft} (late)` : daysLeft;
 
           const card = document.createElement("div");
           card.className = "a-card";
-
           card.innerHTML = `
             <div class="a-top">
               <div>
@@ -852,9 +787,7 @@
                 <div class="a-sub">${escapeHtml(a.className)}</div>
               </div>
               <div>
-                <span class="chip status_${statusClass(a.status)}">${escapeHtml(
-            a.status || ""
-          )}</span>
+                <span class="chip status_${statusClass(a.status)}">${escapeHtml(a.status || "")}</span>
               </div>
             </div>
 
@@ -906,8 +839,7 @@
         const complete = assignments.filter((a) => a.status === "Complete").length;
         const pct = total === 0 ? 0 : Math.round((complete / total) * 100);
 
-        const size = 190,
-          stroke = 16;
+        const size = 190, stroke = 16;
         const r = (size - stroke) / 2;
         const c = 2 * Math.PI * r;
         const progress = (pct / 100) * c;
@@ -941,8 +873,7 @@
           return;
         }
 
-        const w = 320,
-          h = 210;
+        const w = 320, h = 210;
         const pad = { top: 10, right: 12, bottom: 34, left: 26 };
         const plotW = w - pad.left - pad.right;
         const plotH = h - pad.top - pad.bottom;
