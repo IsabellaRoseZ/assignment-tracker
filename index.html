@@ -100,11 +100,10 @@
         padding: 12px;
       
         display: grid;
-        grid-template-rows: auto 1fr;
+        grid-template-rows: auto 1fr; /* label = auto, value = fills */
         gap: 10px;
       
         min-height: 160px;
-        overflow: hidden; /* ✅ moved here */
       }
       
       .date-card .label {
@@ -113,43 +112,66 @@
       }
       
       .date-card .value {
+        /* fill the remaining space nicely */
         width: 100%;
-        min-height: 0;
+        height: 100%;
         align-self: stretch;
         justify-self: stretch;
       
         display: grid;
         place-items: center;
         text-align: center;
-        gap: 6px; /* ✅ merged here */
+      
+        font-weight: 900;
+        font-size: 1.1rem;
       
         border: 1px solid var(--ink);
         border-radius: 12px;
         background: #fff3f7;
+        letter-spacing: 0.3px;
         padding: 12px;
+      }
+
+            .date-card .value{
+        display: grid;
+        place-items: center;
+        gap: 0px;
+        text-align: center;
       }
       
       .date-weekday{
-        font-size: clamp(1.1rem, 3.5vw, 1.5rem);
+        font-size: clamp(2.6rem, 8vw, 3.4rem);
         font-weight: 900;
-        letter-spacing: 0.28em;
+        letter-spacing: 0.25em;
         text-transform: uppercase;
         color: var(--muted);
       }
       
       .date-day{
-        font-size: clamp(2.6rem, 10vw, 3.6rem);
+        font-size: clamp(2.6rem, 8vw, 3.4rem);
         font-weight: 1000;
-        line-height: 0.95;
+        line-height: 1;
         color: var(--ink);
       }
       
       .date-monthyear{
-        font-size: clamp(1.1rem, 3.5vw, 1.5rem);
+        font-size: clamp(2.6rem, 8vw, 3.4rem);
         font-weight: 900;
-        letter-spacing: 0.22em;
+        letter-spacing: 0.18em;
         text-transform: uppercase;
         color: var(--ink);
+      }
+
+      /* charts */
+      .chart-wrap {
+        background: #fff;
+        border-radius: 16px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        min-height: 180px;
       }
 
       .chart-title {
@@ -157,7 +179,7 @@
         margin: 2px 0 8px;
         font-size: 0.95rem;
       }
-      
+
       .chart-body {
         flex: 1;
         display: grid;
