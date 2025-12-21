@@ -1,4 +1,3 @@
-// app.js
 const STORAGE_KEY = "assignmentTracker_responsive_v1";
 let assignments = [];
 let currentView = "table";
@@ -97,7 +96,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderAll();
 
-  // ✅ Optional: default to cards on small screens
   if (window.matchMedia("(max-width: 520px)").matches) setView("cards");
   else setView("table");
 });
@@ -189,7 +187,9 @@ function renderTable() {
   }
 
   sorted.forEach((a, index) => {
-    const dueStr = a.dueDate ? new Date(a.dueDate + "T00:00:00").toLocaleDateString() : "";
+    const dueStr = a.dueDate
+      ? new Date(a.dueDate + "T00:00:00").toLocaleDateString()
+      : "";
     const daysLeft = computeDaysLeft(a.dueDate);
 
     const tr = document.createElement("tr");
@@ -235,9 +235,16 @@ function renderCards() {
   }
 
   sorted.forEach((a) => {
-    const dueStr = a.dueDate ? new Date(a.dueDate + "T00:00:00").toLocaleDateString() : "—";
+    const dueStr = a.dueDate
+      ? new Date(a.dueDate + "T00:00:00").toLocaleDateString()
+      : "—";
     const daysLeft = computeDaysLeft(a.dueDate);
-    const daysText = daysLeft === "" ? "—" : daysLeft < 0 ? `${daysLeft} (late)` : daysLeft;
+    const daysText =
+      daysLeft === ""
+        ? "—"
+        : daysLeft < 0
+        ? `${daysLeft} (late)`
+        : daysLeft;
 
     const card = document.createElement("div");
     card.className = "a-card";
@@ -300,8 +307,8 @@ function renderDonut() {
   const complete = assignments.filter((a) => a.status === "Complete").length;
   const pct = total === 0 ? 0 : Math.round((complete / total) * 100);
 
-  const size = 190,
-    stroke = 16;
+  const size = 190;
+  const stroke = 16;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const progress = (pct / 100) * c;
@@ -321,10 +328,12 @@ function renderDonut() {
 function renderClassBars() {
   const container = document.getElementById("classBarContainer");
   const counts = {};
+
   for (const a of assignments) {
     const k = (a.className || "Unlabeled").trim() || "Unlabeled";
     counts[k] = (counts[k] || 0) + 1;
   }
+
   const labels = Object.keys(counts).sort((a, b) => a.localeCompare(b));
   const shown = labels.slice(0, 8);
   const values = shown.map((k) => counts[k]);
@@ -335,8 +344,8 @@ function renderClassBars() {
     return;
   }
 
-  const w = 320,
-    h = 210;
+  const w = 320;
+  const h = 210;
   const pad = { top: 10, right: 12, bottom: 34, left: 26 };
   const plotW = w - pad.left - pad.right;
   const plotH = h - pad.top - pad.bottom;
