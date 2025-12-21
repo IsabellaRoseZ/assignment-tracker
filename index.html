@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- ✅ Mobile-first viewport -->
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Assignment Tracker</title>
 
@@ -31,7 +32,6 @@
         margin: 0;
       }
 
-      /* ✅ FIX: use normal page flow (no flex on body) */
       body {
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
           sans-serif;
@@ -40,90 +40,88 @@
         overflow-x: hidden;
       }
 
-      /* ✅ FIX: wrapper grows with content and stays white behind everything */
+      /* ✅ wrapper scales nicely across devices */
       .wrapper {
         width: min(1100px, 100%);
-        margin: 18px auto;          /* centers on page */
-        padding: 18px;
-        padding-bottom: 28px;       /* a little extra breathing room */
+        margin: 0 auto;
+        padding: 14px;
         background: #fff;
-        border-radius: 20px;
         box-shadow: var(--shadow);
+        border-radius: 0;
+        min-height: 100dvh;
+      }
 
-        min-height: calc(100vh - 36px); /* viewport minus top/bottom margin */
-        height: auto;                   /* IMPORTANT */
+      header {
+        text-align: center;
+        padding: 10px 6px 2px;
       }
 
       h1 {
-        text-align: center;
-        font-size: 2.15rem;
-        margin: 4px 0 0;
+        margin: 6px 0 0;
+        font-size: clamp(1.55rem, 2.6vw, 2.2rem);
+        letter-spacing: 0.2px;
       }
 
       .subtitle {
-        text-align: center;
-        margin: 0 0 6px;
+        margin: 6px 0 0;
         color: var(--muted);
+        font-size: 0.95rem;
       }
 
       .app-content {
         display: grid;
-        grid-template-rows: auto auto auto;
-        gap: 16px;
+        gap: 14px;
+        padding-top: 14px;
       }
 
       .grid {
         display: grid;
-        gap: 16px;
+        gap: 14px;
       }
 
-      .top-widgets {
-        grid-template-columns: 260px 1fr 1fr;
-        align-items: stretch;
-      }
-
+      /* ✅ Mobile-first: single column */
+      .top-widgets,
       .bottom-widgets {
-        grid-template-columns: 1fr 360px;
+        grid-template-columns: 1fr;
         align-items: stretch;
       }
 
       .card {
-        padding: 14px 16px;
+        padding: 14px;
         border-radius: 16px;
         background: var(--card);
-        height: 100%;
       }
 
+      /* date card */
       .date-card {
         background: #fff;
         border: 2px solid var(--ink);
-        border-radius: 12px;
+        border-radius: 14px;
         padding: 12px;
         display: grid;
-        grid-template-rows: auto 1fr;
         gap: 10px;
-        min-height: 200px;
+        min-height: 160px;
       }
 
       .date-card .label {
-        font-weight: 800;
-        font-size: 1rem;
+        font-weight: 900;
+        font-size: 0.95rem;
       }
 
       .date-card .value {
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        display: grid;
+        place-items: center;
         text-align: center;
-        font-weight: 800;
-        font-size: 1.15rem;
+        font-weight: 900;
+        font-size: 1.1rem;
         border: 1px solid var(--ink);
-        border-radius: 10px;
+        border-radius: 12px;
         background: #fff3f7;
         letter-spacing: 0.3px;
-        padding: 10px;
+        padding: 12px;
       }
 
+      /* charts */
       .chart-wrap {
         background: #fff;
         border-radius: 16px;
@@ -132,11 +130,11 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        min-height: 200px;
+        min-height: 180px;
       }
 
       .chart-title {
-        font-weight: 800;
+        font-weight: 900;
         margin: 2px 0 8px;
         font-size: 0.95rem;
       }
@@ -149,21 +147,44 @@
         padding-top: 10px;
       }
 
+      .svg-wrap {
+        width: 100%;
+        display: grid;
+        place-items: center;
+      }
+
+      /* ✅ Responsive SVG */
+      .svg-wrap svg {
+        width: 100%;
+        height: auto;
+        max-width: 420px;
+      }
+
+      /* form */
+      h2 {
+        margin: 0 0 10px;
+        font-weight: 900;
+        font-size: 1.1rem;
+        color: var(--ink);
+      }
+
       label {
         display: block;
         font-size: 0.85rem;
         margin-top: 10px;
         margin-bottom: 4px;
+        font-weight: 800;
+        color: var(--ink);
       }
 
       input,
       select {
         width: 100%;
-        padding: 9px 10px;
-        border-radius: 8px;
+        padding: 10px 10px;
+        border-radius: 10px;
         border: 1px solid var(--line);
         outline: none;
-        font-size: 0.95rem;
+        font-size: 1rem;
         background: #fff;
       }
 
@@ -175,70 +196,57 @@
 
       .btn-row {
         margin-top: 14px;
-        display: flex;
+        display: grid;
         gap: 10px;
-        flex-wrap: wrap;
       }
 
       button {
         border: none;
         border-radius: 999px;
-        padding: 9px 16px;
-        font-size: 0.95rem;
+        padding: 10px 14px;
+        font-size: 1rem;
         cursor: pointer;
+        min-height: 44px; /* ✅ touch target */
       }
 
       .btn-primary {
         background: var(--pink);
-        color: white;
+        color: #fff;
+        font-weight: 800;
       }
 
       .btn-secondary {
         background: #fff;
         color: var(--pink);
         border: 1px solid var(--pink);
-      }
-
-      .pill-btn {
-        border-radius: 999px;
-        padding: 5px 10px;
-        font-size: 0.8rem;
-        border: none;
-        cursor: pointer;
-        margin-right: 6px;
-      }
-
-      .pill-edit {
-        background: #fff;
-        border: 1px solid var(--pink);
-        color: var(--pink);
-      }
-
-      .pill-delete {
-        background: var(--danger);
-        color: white;
-      }
-
-      .stat-row {
-        margin-top: 8px;
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.92rem;
+        font-weight: 800;
       }
 
       .small {
         font-size: 0.85rem;
         color: #9a7b8f;
-        margin-top: 8px;
+        margin-top: 10px;
+        font-weight: 700;
       }
 
+      /* summary */
+      .stat-row {
+        margin-top: 8px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.95rem;
+        font-weight: 800;
+      }
+
+      /* assignments container */
       .table-card {
         background: var(--card2);
         border-radius: 16px;
-        padding: 14px 16px;
+        padding: 14px;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 12px;
       }
 
       .table-title-row {
@@ -251,24 +259,29 @@
 
       .table-title {
         margin: 0;
-        font-weight: 800;
-        font-size: 1.05rem;
+        font-weight: 900;
+        font-size: 1.1rem;
+        color: var(--ink);
       }
 
       .view-toggle {
         display: flex;
         gap: 8px;
         align-items: center;
+        width: 100%;
       }
 
       .toggle-btn {
+        flex: 1;
         border-radius: 999px;
-        padding: 7px 12px;
-        font-size: 0.9rem;
+        padding: 10px 12px;
+        font-size: 0.95rem;
         cursor: pointer;
         border: 1px solid var(--pink);
         background: #fff;
         color: var(--pink);
+        font-weight: 900;
+        min-height: 44px;
       }
 
       .toggle-btn.active {
@@ -276,19 +289,21 @@
         color: #fff;
       }
 
+      /* Table view */
       .table-scroll {
         overflow: auto;
         border-radius: 12px;
         background: #fff;
         border: 1px solid var(--line);
-        max-height: clamp(240px, 45vh, 520px);
+        max-height: clamp(240px, 50vh, 520px);
+        -webkit-overflow-scrolling: touch;
       }
 
       table {
         width: 100%;
         border-collapse: collapse;
         font-size: 0.95rem;
-        background: white;
+        background: #fff;
       }
 
       th,
@@ -308,12 +323,14 @@
         border-bottom: 1px solid var(--line);
       }
 
+      /* Chips */
       .chip {
-        padding: 3px 10px;
+        padding: 4px 10px;
         border-radius: 999px;
-        font-size: 0.8rem;
+        font-size: 0.82rem;
         display: inline-flex;
         align-items: center;
+        font-weight: 900;
       }
 
       .status_Not_Started {
@@ -333,23 +350,40 @@
         color: #c12323;
       }
 
-      .svg-wrap {
-        width: 100%;
-        height: 100%;
-        display: grid;
-        place-items: center;
+      /* Action pills */
+      .pill-btn {
+        border-radius: 999px;
+        padding: 8px 12px;
+        font-size: 0.9rem;
+        border: none;
+        cursor: pointer;
+        min-height: 40px;
+        font-weight: 900;
+        margin-right: 6px;
       }
 
+      .pill-edit {
+        background: #fff;
+        border: 1px solid var(--pink);
+        color: var(--pink);
+      }
+
+      .pill-delete {
+        background: var(--danger);
+        color: #fff;
+      }
+
+      /* Cards view */
       .cards-wrap {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: 1fr;
         gap: 12px;
       }
 
       .a-card {
         background: #fff;
         border: 1px solid var(--line);
-        border-radius: 14px;
+        border-radius: 16px;
         padding: 12px;
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
         display: flex;
@@ -365,29 +399,31 @@
       }
 
       .a-title {
-        font-weight: 900;
+        font-weight: 950;
         color: var(--ink);
         line-height: 1.2;
+        font-size: 1.02rem;
       }
 
       .a-sub {
         margin-top: 4px;
         color: var(--muted);
-        font-weight: 700;
+        font-weight: 800;
         font-size: 0.9rem;
       }
 
       .a-meta {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr;
         gap: 10px;
-        font-size: 0.92rem;
+        font-size: 0.95rem;
+        font-weight: 800;
       }
 
       .a-meta .k {
         color: var(--muted);
         font-size: 0.82rem;
-        font-weight: 800;
+        font-weight: 900;
         margin-bottom: 2px;
       }
 
@@ -395,7 +431,7 @@
         display: flex;
         gap: 8px;
         justify-content: flex-end;
-        margin-top: 2px;
+        flex-wrap: wrap;
       }
 
       .empty-state {
@@ -404,30 +440,39 @@
         border: 1px dashed var(--line);
         background: #fff;
         color: var(--muted);
-        font-weight: 800;
+        font-weight: 900;
       }
 
-      @media (max-width: 980px) {
+      /* ✅ Desktop enhancements */
+      @media (min-width: 760px) {
         .wrapper {
-          border-radius: 0;
-          margin: 0;
-          min-height: 100vh;
+          padding: 18px;
+          margin: 18px auto;
+          border-radius: 20px;
+          min-height: calc(100dvh - 36px);
         }
+
+        .btn-row {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .view-toggle {
+          width: auto;
+        }
+      }
+
+      @media (min-width: 980px) {
         .top-widgets {
-          grid-template-columns: 1fr;
+          grid-template-columns: 260px 1fr 1fr;
         }
         .bottom-widgets {
-          grid-template-columns: 1fr;
-        }
-        th,
-        td {
-          white-space: normal;
-        }
-        .table-scroll {
-          max-height: 55vh;
+          grid-template-columns: 1fr 360px;
         }
         .cards-wrap {
-          grid-template-columns: 1fr;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .a-meta {
+          grid-template-columns: 1fr 1fr;
         }
       }
     </style>
@@ -435,14 +480,14 @@
 
   <body>
     <div class="wrapper">
-      <div>
+      <header>
         <h1>Assignment Tracker</h1>
         <div class="subtitle">Saved locally in your browser (localStorage) ✨</div>
-      </div>
+      </header>
 
       <div class="app-content">
         <!-- TOP -->
-        <div class="grid top-widgets">
+        <section class="grid top-widgets">
           <div class="date-card">
             <div class="label">Today's Date</div>
             <div class="value" id="todayCard"></div>
@@ -461,14 +506,12 @@
               <div class="svg-wrap" id="classBarContainer"></div>
             </div>
           </div>
-        </div>
+        </section>
 
         <!-- MIDDLE -->
-        <div class="grid bottom-widgets">
+        <section class="grid bottom-widgets">
           <div class="card">
-            <h2 style="margin: 0 0 10px; font-weight: 800">
-              Add / Edit Assignment
-            </h2>
+            <h2>Add / Edit Assignment</h2>
             <form id="assignmentForm">
               <input type="hidden" id="assignmentId" />
 
@@ -502,7 +545,7 @@
           </div>
 
           <div class="card">
-            <h2 style="margin: 0 0 10px; font-weight: 800">Summary</h2>
+            <h2>Summary</h2>
             <div class="stat-row">
               <span>Total</span><span id="totalAssignments">0</span>
             </div>
@@ -520,10 +563,10 @@
             </div>
             <div class="small" id="completionPercent"></div>
           </div>
-        </div>
+        </section>
 
         <!-- ASSIGNMENTS -->
-        <div class="table-card">
+        <section class="table-card">
           <div class="table-title-row">
             <div class="table-title">Assignments</div>
 
@@ -547,7 +590,7 @@
                   <th style="width: 140px">Status</th>
                   <th style="width: 130px">Due Date</th>
                   <th style="width: 90px">Days Left</th>
-                  <th style="width: 160px">Actions</th>
+                  <th style="width: 170px">Actions</th>
                 </tr>
               </thead>
               <tbody id="assignmentTableBody"></tbody>
@@ -557,12 +600,12 @@
           <div id="cardsView" style="display: none">
             <div class="cards-wrap" id="assignmentCards"></div>
           </div>
-        </div>
+        </section>
       </div>
     </div>
 
     <script>
-      const STORAGE_KEY = "assignmentTracker_local_svg_fixed_v6";
+      const STORAGE_KEY = "assignmentTracker_responsive_v1";
       let assignments = [];
       let currentView = "table";
 
@@ -623,11 +666,19 @@
         currentView = view;
         const isTable = view === "table";
 
-        document.getElementById("viewTableBtn").classList.toggle("active", isTable);
-        document.getElementById("viewCardsBtn").classList.toggle("active", !isTable);
+        document
+          .getElementById("viewTableBtn")
+          .classList.toggle("active", isTable);
+        document
+          .getElementById("viewCardsBtn")
+          .classList.toggle("active", !isTable);
 
-        document.getElementById("tableView").style.display = isTable ? "block" : "none";
-        document.getElementById("cardsView").style.display = isTable ? "none" : "block";
+        document.getElementById("tableView").style.display = isTable
+          ? "block"
+          : "none";
+        document.getElementById("cardsView").style.display = isTable
+          ? "none"
+          : "block";
       }
 
       function getSortedAssignments() {
@@ -639,20 +690,31 @@
       }
 
       document.addEventListener("DOMContentLoaded", () => {
-        document.getElementById("todayCard").textContent = formatDateCard(new Date());
+        document.getElementById("todayCard").textContent = formatDateCard(
+          new Date()
+        );
         assignments = loadFromStorage();
 
-        document.getElementById("assignmentForm").addEventListener("submit", (e) => {
-          e.preventDefault();
-          saveFromForm();
-        });
+        document
+          .getElementById("assignmentForm")
+          .addEventListener("submit", (e) => {
+            e.preventDefault();
+            saveFromForm();
+          });
 
         document.getElementById("clearBtn").addEventListener("click", clearForm);
-        document.getElementById("viewTableBtn").addEventListener("click", () => setView("table"));
-        document.getElementById("viewCardsBtn").addEventListener("click", () => setView("cards"));
+        document
+          .getElementById("viewTableBtn")
+          .addEventListener("click", () => setView("table"));
+        document
+          .getElementById("viewCardsBtn")
+          .addEventListener("click", () => setView("cards"));
 
         renderAll();
-        setView("table");
+
+        // ✅ Optional: default to cards on small screens
+        if (window.matchMedia("(max-width: 520px)").matches) setView("cards");
+        else setView("table");
       });
 
       function clearForm() {
@@ -666,7 +728,9 @@
       function saveFromForm() {
         const id = document.getElementById("assignmentId").value || null;
         const className = document.getElementById("className").value.trim();
-        const assignmentName = document.getElementById("assignmentName").value.trim();
+        const assignmentName = document
+          .getElementById("assignmentName")
+          .value.trim();
         const status = document.getElementById("status").value;
         const dueDate = document.getElementById("dueDate").value || null;
 
@@ -678,10 +742,22 @@
         if (id) {
           const idx = assignments.findIndex((a) => a.id === id);
           if (idx !== -1) {
-            assignments[idx] = { ...assignments[idx], className, assignment: assignmentName, status, dueDate };
+            assignments[idx] = {
+              ...assignments[idx],
+              className,
+              assignment: assignmentName,
+              status,
+              dueDate,
+            };
           }
         } else {
-          assignments.push({ id: generateId(), className, assignment: assignmentName, status, dueDate });
+          assignments.push({
+            id: generateId(),
+            className,
+            assignment: assignmentName,
+            status,
+            dueDate,
+          });
         }
 
         saveToStorage(assignments);
@@ -724,13 +800,15 @@
         const sorted = getSortedAssignments();
         if (sorted.length === 0) {
           const tr = document.createElement("tr");
-          tr.innerHTML = `<td colspan="7" style="padding:14px;color:#aa7b8d;font-weight:800;">No assignments yet — add one above ✨</td>`;
+          tr.innerHTML = `<td colspan="7" style="padding:14px;color:#aa7b8d;font-weight:900;">No assignments yet — add one above ✨</td>`;
           tbody.appendChild(tr);
           return;
         }
 
         sorted.forEach((a, index) => {
-          const dueStr = a.dueDate ? new Date(a.dueDate + "T00:00:00").toLocaleDateString() : "";
+          const dueStr = a.dueDate
+            ? new Date(a.dueDate + "T00:00:00").toLocaleDateString()
+            : "";
           const daysLeft = computeDaysLeft(a.dueDate);
 
           const tr = document.createElement("tr");
@@ -738,7 +816,9 @@
             <td>${index + 1}</td>
             <td>${escapeHtml(a.className)}</td>
             <td>${escapeHtml(a.assignment)}</td>
-            <td><span class="chip status_${statusClass(a.status)}">${escapeHtml(a.status || "")}</span></td>
+            <td><span class="chip status_${statusClass(
+              a.status
+            )}">${escapeHtml(a.status || "")}</span></td>
             <td>${escapeHtml(dueStr)}</td>
             <td>${daysLeft === "" ? "" : daysLeft}</td>
             <td></td>
@@ -749,11 +829,13 @@
           const editBtn = document.createElement("button");
           editBtn.className = "pill-btn pill-edit";
           editBtn.textContent = "Edit";
+          editBtn.type = "button";
           editBtn.addEventListener("click", () => editAssignment(a.id));
 
           const delBtn = document.createElement("button");
           delBtn.className = "pill-btn pill-delete";
           delBtn.textContent = "Delete";
+          delBtn.type = "button";
           delBtn.addEventListener("click", () => deleteAssignment(a.id));
 
           actionsTd.appendChild(editBtn);
@@ -774,9 +856,12 @@
         }
 
         sorted.forEach((a) => {
-          const dueStr = a.dueDate ? new Date(a.dueDate + "T00:00:00").toLocaleDateString() : "—";
+          const dueStr = a.dueDate
+            ? new Date(a.dueDate + "T00:00:00").toLocaleDateString()
+            : "—";
           const daysLeft = computeDaysLeft(a.dueDate);
-          const daysText = daysLeft === "" ? "—" : daysLeft < 0 ? `${daysLeft} (late)` : daysLeft;
+          const daysText =
+            daysLeft === "" ? "—" : daysLeft < 0 ? `${daysLeft} (late)` : daysLeft;
 
           const card = document.createElement("div");
           card.className = "a-card";
@@ -787,7 +872,9 @@
                 <div class="a-sub">${escapeHtml(a.className)}</div>
               </div>
               <div>
-                <span class="chip status_${statusClass(a.status)}">${escapeHtml(a.status || "")}</span>
+                <span class="chip status_${statusClass(
+                  a.status
+                )}">${escapeHtml(a.status || "")}</span>
               </div>
             </div>
 
@@ -818,9 +905,12 @@
 
       function updateSummary() {
         const total = assignments.length;
-        const complete = assignments.filter((a) => a.status === "Complete").length;
-        const inProgress = assignments.filter((a) => a.status === "In Progress").length;
-        const notStarted = assignments.filter((a) => a.status === "Not Started").length;
+        const complete = assignments.filter((a) => a.status === "Complete")
+          .length;
+        const inProgress = assignments.filter((a) => a.status === "In Progress")
+          .length;
+        const notStarted = assignments.filter((a) => a.status === "Not Started")
+          .length;
         const overdue = assignments.filter((a) => a.status === "Overdue").length;
 
         document.getElementById("totalAssignments").textContent = total;
@@ -830,28 +920,33 @@
         document.getElementById("overdueCount").textContent = overdue;
 
         const pct = total === 0 ? 0 : Math.round((complete / total) * 100);
-        document.getElementById("completionPercent").textContent = `Completion: ${pct}%`;
+        document.getElementById(
+          "completionPercent"
+        ).textContent = `Completion: ${pct}%`;
       }
 
       function renderDonut() {
         const container = document.getElementById("donutContainer");
         const total = assignments.length;
-        const complete = assignments.filter((a) => a.status === "Complete").length;
+        const complete = assignments.filter((a) => a.status === "Complete")
+          .length;
         const pct = total === 0 ? 0 : Math.round((complete / total) * 100);
 
-        const size = 190, stroke = 16;
+        const size = 190,
+          stroke = 16;
         const r = (size - stroke) / 2;
         const c = 2 * Math.PI * r;
         const progress = (pct / 100) * c;
 
+        // ✅ Responsive SVG: viewBox only (CSS controls size)
         container.innerHTML = `
-          <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+          <svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Completion donut">
             <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#f7d3df" stroke-width="${stroke}" />
             <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#f28cb7" stroke-width="${stroke}"
               stroke-linecap="round" stroke-dasharray="${progress} ${c - progress}"
               transform="rotate(-90 ${size / 2} ${size / 2})" />
             <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle"
-              font-size="24" font-weight="800" fill="#4a3944">${pct}%</text>
+              font-size="24" font-weight="900" fill="#4a3944">${pct}%</text>
           </svg>
         `;
       }
@@ -869,16 +964,20 @@
         const maxVal = Math.max(1, ...values);
 
         if (shown.length === 0) {
-          container.innerHTML = `<div style="color:#aa7b8d;font-weight:700;">No class data yet</div>`;
+          container.innerHTML = `<div style="color:#aa7b8d;font-weight:800;">No class data yet</div>`;
           return;
         }
 
-        const w = 320, h = 210;
+        const w = 320,
+          h = 210;
         const pad = { top: 10, right: 12, bottom: 34, left: 26 };
         const plotW = w - pad.left - pad.right;
         const plotH = h - pad.top - pad.bottom;
         const gap = 10;
-        const barW = Math.max(12, (plotW - gap * (shown.length - 1)) / shown.length);
+        const barW = Math.max(
+          12,
+          (plotW - gap * (shown.length - 1)) / shown.length
+        );
 
         let bars = "";
         for (let i = 0; i < shown.length; i++) {
@@ -890,15 +989,22 @@
 
           bars += `
             <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="#f28cb7" />
-            <text x="${x + barW / 2}" y="${pad.top + plotH + 18}" text-anchor="middle" font-size="11" fill="#4a3944">
+            <text x="${x + barW / 2}" y="${
+            pad.top + plotH + 18
+          }" text-anchor="middle" font-size="11" fill="#4a3944">
               ${escapeHtml(lab)}
             </text>
           `;
         }
 
+        // ✅ Responsive SVG: viewBox only
         container.innerHTML = `
-          <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-            <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${pad.left + plotW}" y2="${pad.top + plotH}" stroke="rgba(0,0,0,0.12)" />
+          <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Assignments per class bar chart">
+            <line x1="${pad.left}" y1="${
+          pad.top + plotH
+        }" x2="${pad.left + plotW}" y2="${
+          pad.top + plotH
+        }" stroke="rgba(0,0,0,0.12)" />
             ${bars}
           </svg>
         `;
