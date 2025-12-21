@@ -2,7 +2,9 @@
 
 A **cute, responsive assignment tracker** that runs entirely in your browser and saves your data locally — no accounts, no backend, no setup stress 💖
 
-Perfect for students who want a simple, aesthetic way to track assignments on **mobile or desktop**.
+Perfect for students who want a simple, aesthetic way to track assignments on **mobile or desktop**. 
+
+For this project, go to: https://isabellarosez.github.io/assignment-tracker/
 
 ---
 
