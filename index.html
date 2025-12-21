@@ -139,25 +139,36 @@
         text-align: center;
       }
       
+      .date-card .value{
+        display: grid;
+        place-items: center;
+        text-align: center;
+        line-height: 1;
+        gap: 4px;
+      }
+      
+      /* Weekday (wide, airy) */
       .date-weekday{
-        font-size: clamp(2.6rem, 8vw, 3.4rem);
+        font-size: clamp(1.4rem, 4vw, 1.8rem);
         font-weight: 900;
-        letter-spacing: 0.25em;
+        letter-spacing: 0.35em;
         text-transform: uppercase;
         color: var(--muted);
       }
       
+      /* Day (hero number) */
       .date-day{
-        font-size: clamp(2.6rem, 8vw, 3.4rem);
+        font-size: clamp(3rem, 10vw, 3.8rem);
         font-weight: 1000;
-        line-height: 1;
+        line-height: 0.95;
         color: var(--ink);
       }
       
+      /* Month + year (balances weekday) */
       .date-monthyear{
-        font-size: clamp(2.6rem, 8vw, 3.4rem);
+        font-size: clamp(1.3rem, 3.8vw, 1.7rem);
         font-weight: 900;
-        letter-spacing: 0.18em;
+        letter-spacing: 0.3em;
         text-transform: uppercase;
         color: var(--ink);
       }
