@@ -139,26 +139,15 @@
         text-align: center;
       }
       
-      .date-weekday{
-        font-size: 0.9rem;
-        font-weight: 900;
-        letter-spacing: 0.25em;
-        text-transform: uppercase;
-        color: var(--muted);
-      }
-      
-      .date-day{
-        font-size: clamp(2.6rem, 8vw, 3.4rem);
-        font-weight: 1000;
-        line-height: 1;
-        color: var(--ink);
-      }
-      
+            /* Make weekday / day / monthyear all the same size */
+      .date-weekday,
+      .date-day,
       .date-monthyear{
-        font-size: 1.05rem;
-        font-weight: 900;
-        letter-spacing: 0.18em;
+        font-size: clamp(1.4rem, 5vw, 2rem);
+        font-weight: 1000;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
+        line-height: 1.1;
         color: var(--ink);
       }
 
