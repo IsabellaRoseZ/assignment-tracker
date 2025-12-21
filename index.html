@@ -100,10 +100,11 @@
         padding: 12px;
       
         display: grid;
-        grid-template-rows: auto 1fr; /* label = auto, value = fills */
+        grid-template-rows: auto 1fr;
         gap: 10px;
       
         min-height: 160px;
+        overflow: hidden; /* ✅ moved here */
       }
       
       .date-card .label {
@@ -112,77 +113,43 @@
       }
       
       .date-card .value {
-        /* fill the remaining space nicely */
         width: 100%;
-        height: 100%;
+        min-height: 0;
         align-self: stretch;
         justify-self: stretch;
       
         display: grid;
         place-items: center;
         text-align: center;
-      
-        font-weight: 900;
-        font-size: 1.1rem;
+        gap: 6px; /* ✅ merged here */
       
         border: 1px solid var(--ink);
         border-radius: 12px;
         background: #fff3f7;
-        letter-spacing: 0.3px;
         padding: 12px;
       }
-
-            .date-card .value{
-        display: grid;
-        place-items: center;
-        gap: 0px;
-        text-align: center;
-      }
       
-      .date-card .value{
-        display: grid;
-        place-items: center;
-        text-align: center;
-        line-height: 1;
-        gap: 4px;
-      }
-      
-      /* Weekday (wide, airy) */
       .date-weekday{
-        font-size: clamp(1.4rem, 4vw, 1.8rem);
+        font-size: clamp(1.1rem, 3.5vw, 1.5rem);
         font-weight: 900;
-        letter-spacing: 0.35em;
+        letter-spacing: 0.28em;
         text-transform: uppercase;
         color: var(--muted);
       }
       
-      /* Day (hero number) */
       .date-day{
-        font-size: clamp(3rem, 10vw, 3.8rem);
+        font-size: clamp(2.6rem, 10vw, 3.6rem);
         font-weight: 1000;
         line-height: 0.95;
         color: var(--ink);
       }
       
-      /* Month + year (balances weekday) */
       .date-monthyear{
-        font-size: clamp(1.3rem, 3.8vw, 1.7rem);
+        font-size: clamp(1.1rem, 3.5vw, 1.5rem);
         font-weight: 900;
-        letter-spacing: 0.3em;
+        letter-spacing: 0.22em;
         text-transform: uppercase;
         color: var(--ink);
-      }
-
-      /* charts */
-      .chart-wrap {
-        background: #fff;
-        border-radius: 16px;
-        padding: 12px;
-        border: 1px solid var(--line);
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        min-height: 180px;
       }
 
       .chart-title {
@@ -190,7 +157,7 @@
         margin: 2px 0 8px;
         font-size: 0.95rem;
       }
-
+      
       .chart-body {
         flex: 1;
         display: grid;
