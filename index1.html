@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Assignment Tracker</title>
+
+    <!-- ✅ CSS file -->
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <div class="wrapper">
+      <header>
+        <h1>Assignment Tracker</h1>
+        <div class="subtitle">Saved locally in your browser (localStorage) ✨</div>
+      </header>
+
+      <div class="app-content">
+        <!-- TOP -->
+        <section class="grid top-widgets">
+          <div class="date-card">
+            <div class="label">Today's Date</div>
+            <div class="value" id="todayCard"></div>
+          </div>
+
+          <div class="chart-wrap">
+            <div class="chart-title">Completion</div>
+            <div class="chart-body">
+              <div class="svg-wrap" id="donutContainer"></div>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <div class="chart-title">Classes</div>
+            <div class="chart-body">
+              <div class="svg-wrap" id="classBarContainer"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MIDDLE -->
+        <section class="grid bottom-widgets">
+          <div class="card">
+            <h2>Add / Edit Assignment</h2>
+            <form id="assignmentForm">
+              <input type="hidden" id="assignmentId" />
+
+              <label for="className">Class</label>
+              <input id="className" required placeholder="e.g. Math" />
+
+              <label for="assignmentName">Assignment</label>
+              <input id="assignmentName" required placeholder="e.g. Homework 3" />
+
+              <label for="status">Status</label>
+              <select id="status">
+                <option value="">Select…</option>
+                <option>Not Started</option>
+                <option>In Progress</option>
+                <option>Complete</option>
+                <option>Overdue</option>
+              </select>
+
+              <label for="dueDate">Due Date</label>
+              <input id="dueDate" type="date" />
+
+              <div class="btn-row">
+                <button type="submit" class="btn-primary">Save</button>
+                <button type="button" class="btn-secondary" id="clearBtn">
+                  Clear
+                </button>
+              </div>
+
+              <div class="small">Data saves to this browser/device.</div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Summary</h2>
+            <div class="stat-row">
+              <span>Total</span><span id="totalAssignments">0</span>
+            </div>
+            <div class="stat-row">
+              <span>Complete</span><span id="completeCount">0</span>
+            </div>
+            <div class="stat-row">
+              <span>In Progress</span><span id="inProgressCount">0</span>
+            </div>
+            <div class="stat-row">
+              <span>Not Started</span><span id="notStartedCount">0</span>
+            </div>
+            <div class="stat-row">
+              <span>Overdue</span><span id="overdueCount">0</span>
+            </div>
+            <div class="small" id="completionPercent"></div>
+          </div>
+        </section>
+
+        <!-- ASSIGNMENTS -->
+        <section class="table-card">
+          <div class="table-title-row">
+            <div class="table-title">Assignments</div>
+
+            <div class="view-toggle">
+              <button class="toggle-btn active" id="viewTableBtn" type="button">
+                Table
+              </button>
+              <button class="toggle-btn" id="viewCardsBtn" type="button">
+                Cards
+              </button>
+            </div>
+          </div>
+
+          <div class="table-scroll" id="tableView">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 44px">#</th>
+                  <th>Class</th>
+                  <th>Assignment</th>
+                  <th style="width: 140px">Status</th>
+                  <th style="width: 130px">Due Date</th>
+                  <th style="width: 90px">Days Left</th>
+                  <th style="width: 170px">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="assignmentTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="cardsView" style="display: none">
+            <div class="cards-wrap" id="assignmentCards"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ✅ JS file (put at bottom so DOM exists) -->
+    <script src="app.js"></script>
+  </body>
+</html>
